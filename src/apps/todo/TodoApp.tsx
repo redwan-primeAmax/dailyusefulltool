@@ -128,37 +128,29 @@ export function TodoApp() {
 
   return (
     <ScreenShell
-      title="To-Do List"
-      subtitle={`${doneCount}/${todos.length} completed · ${activeTasks.length} active`}
+      title="To-Do"
+      subtitle={`${doneCount}/${todos.length}`}
       icon={<CheckCircle2 className="size-4" />}
-      contentClassName="!space-y-4"
+      contentClassName="!space-y-4 !pb-24"
       onOpenSettings={() => openScreen('todo', 'settings')}
     >
       <CompletionGraph trend={trend} />
 
-      <div className="grid grid-cols-3 gap-3">
-        <Metric label="Completion" value={`${rate}%`} tone={rate === 100 ? 'good' : 'default'} />
+      <div className="grid grid-cols-3 gap-2.5">
+        <Metric label="Done" value={`${rate}%`} tone={rate === 100 ? 'good' : 'default'} />
         <Metric label="Consistency" value={`${consistency}%`} tone={consistency === 100 ? 'good' : 'warn'} />
         <Metric label="Missed" value={`${expired}`} tone={expired > 0 ? 'bad' : 'good'} />
       </div>
 
-      {consistency === 100 && todos.length > 0 && (
-        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-[12px] font-semibold text-emerald-300">
-          Perfect consistency: 100% accuracy maintained.
-        </div>
-      )}
-
       <div className="card divide-y divide-hairline overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3">
-          <p className="text-[12px] font-bold uppercase tracking-wider text-ink">Active tasks</p>
-          <span className="text-[11px] font-semibold text-ink3">{activeTasks.length} open</span>
+          <p className="text-[12px] font-bold uppercase tracking-wider text-ink">Active</p>
+          <span className="text-[11px] font-semibold text-ink3 tabular-nums">{activeTasks.length}</span>
         </div>
         <AnimatePresence mode="popLayout">
           {activeTasks.length === 0 ? (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-12 text-center">
-              <p className="mb-2 text-[30px]">✅</p>
-              <p className="text-[14px] font-semibold text-ink">Nothing active</p>
-              <p className="mt-1 text-[12px] text-ink3">Schedule a task from the add button.</p>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-10 text-center">
+              <p className="text-[13.5px] font-semibold text-ink">No active tasks</p>
             </motion.div>
           ) : (
             activeTasks.map((todo) => (
@@ -208,33 +200,30 @@ function CompletionGraph({ trend }: { trend: ReturnType<typeof buildTrend> }) {
   const max = Math.max(1, ...trend.map((d) => d.due));
   return (
     <div className="card overflow-hidden p-4">
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <p className="text-[14px] font-bold text-ink">Completion trend</p>
-          <p className="text-[11px] text-ink3">Due vs completed over the last 7 days</p>
-        </div>
-        <CalendarDays className="size-5 text-ink3" />
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-[13.5px] font-bold text-ink">7-day trend</p>
+        <CalendarDays className="size-4 text-ink3" />
       </div>
-      <div className="flex h-28 items-end gap-2">
+      <div className="flex h-24 items-end gap-2">
         {trend.map((d, i) => {
           const dueHeight = Math.max(8, (d.due / max) * 100);
           const doneHeight = d.due === 0 ? 0 : (d.done / Math.max(1, d.due)) * dueHeight;
           return (
             <div key={d.key} className="flex flex-1 flex-col items-center gap-1.5">
-              <div className="relative flex h-24 w-full items-end justify-center rounded-xl bg-surface3/50">
+              <div className="relative flex h-20 w-full items-end justify-center rounded-xl bg-surface3/50">
                 <motion.div
                   initial={{ height: 0 }}
                   animate={{ height: `${dueHeight}%` }}
                   transition={{ delay: i * 0.04, type: 'spring', stiffness: 80, damping: 18 }}
-                  className="w-[70%] rounded-lg bg-white/10"
+                  className="w-[70%] rounded-lg bg-surface3"
                 />
                 <motion.div
                   initial={{ height: 0 }}
                   animate={{ height: `${doneHeight}%` }}
                   transition={{ delay: 0.08 + i * 0.04, type: 'spring', stiffness: 80, damping: 18 }}
-                  className="absolute bottom-0 w-[70%] rounded-lg bg-gradient-to-t from-lime-500 to-emerald-300"
+                  className="absolute bottom-0 w-[70%] rounded-lg bg-emerald-500"
                 />
-                {d.expired > 0 && <span className="absolute top-1 size-1.5 rounded-full bg-red-400" />}
+                {d.expired > 0 && <span className="absolute top-1 size-1.5 rounded-full bg-red-500" />}
               </div>
               <span className="text-[9.5px] font-bold uppercase text-ink3">{d.key.slice(8)}</span>
             </div>
@@ -246,10 +235,10 @@ function CompletionGraph({ trend }: { trend: ReturnType<typeof buildTrend> }) {
 }
 
 function Metric({ label, value, tone }: { label: string; value: string; tone: 'good' | 'warn' | 'bad' | 'default' }) {
-  const tones = { good: 'text-lime-300', warn: 'text-amber-300', bad: 'text-red-300', default: 'text-ink' };
+  const tones = { good: 'text-emerald-500', warn: 'text-amber-500', bad: 'text-red-500', default: 'text-ink' };
   return (
     <div className="card overflow-hidden px-3 py-3 text-center">
-      <p className={cn('text-[18px] font-black tabular-nums', tones[tone])}>{value}</p>
+      <p className={cn('text-[18px] font-bold tabular-nums', tones[tone])}>{value}</p>
       <p className="text-[9.5px] font-bold uppercase tracking-wider text-ink3">{label}</p>
     </div>
   );
@@ -268,7 +257,7 @@ function TaskRow({ todo, onToggle, onStar, onDelete, compact }: {
       </button>
       <span className="h-10 w-1 shrink-0 rounded-full" style={{ background: PRIORITY_COLOR[todo.priority] }} />
       <div className="min-w-0 flex-1">
-        <p className={cn('text-[14px] font-semibold leading-snug', todo.done ? 'line-through text-ink3' : status === 'expired' ? 'text-red-300' : 'text-ink')}>
+        <p className={cn('text-[14px] font-semibold leading-snug', todo.done ? 'line-through text-ink3' : status === 'expired' ? 'text-red-500' : 'text-ink')}>
           {todo.text}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -277,7 +266,7 @@ function TaskRow({ todo, onToggle, onStar, onDelete, compact }: {
             {PRIORITY_LABEL[todo.priority]}
           </span>
           <span className="text-[10px] text-ink3">{rangeLabel(todo)}</span>
-          <span className={cn('text-[10px] font-semibold', status === 'expired' ? 'text-red-300' : 'text-ink3')}>
+          <span className={cn('text-[10px] font-semibold', status === 'expired' ? 'text-red-500' : 'text-ink3')}>
             {status === 'done' ? `done ${todo.completedAt ? relativeTime(todo.completedAt) : ''}` : status === 'expired' ? 'expired' : days <= 0 ? 'due today' : `${days}d left`}
           </span>
         </div>
@@ -299,13 +288,9 @@ function TaskManagementPage({ draft, setDraft, onSave, onBack }: {
   onBack: () => void;
 }) {
   return (
-    <ScreenShell title="Task Management" subtitle="Schedule a new task" icon={<Plus className="size-4" />}
-      contentClassName="!space-y-5">
+    <ScreenShell title="New Task" icon={<Plus className="size-4" />}
+      contentClassName="!space-y-4">
       <div className="card overflow-hidden">
-        <div className="border-b border-hairline px-4 py-3">
-          <p className="text-[13px] font-bold text-ink">Create task</p>
-          <p className="text-[11px] text-ink3">Single-day or multi-day scheduling</p>
-        </div>
         <div className="space-y-4 p-4">
           <label className="block">
             <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-ink3">Task</span>
@@ -345,10 +330,6 @@ function TaskManagementPage({ draft, setDraft, onSave, onBack }: {
               onChange={(endDate) => setDraft((d) => ({ ...d, endDate }))} />
           </div>
         </div>
-      </div>
-
-      <div className="rounded-2xl border border-amber-500/25 bg-amber-500/8 p-3 text-[12px] leading-relaxed text-amber-200/80">
-        Tasks that pass their target date without completion are automatically marked as expired.
       </div>
 
       <div className="flex gap-3">

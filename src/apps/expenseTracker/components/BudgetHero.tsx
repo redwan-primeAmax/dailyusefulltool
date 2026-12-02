@@ -6,10 +6,10 @@ import type { BudgetSnapshot } from '../useExpenseTracker';
 import type { ExpenseSettings } from '../../../types';
 
 const STATUS_STYLE = {
-  safe: { text: 'text-emerald-300', bg: 'bg-emerald-500/15', label: 'Within limit', Icon: ShieldCheck, tone: 'good' as const },
-  warning: { text: 'text-amber-300', bg: 'bg-amber-500/15', label: 'Approaching limit', Icon: AlertTriangle, tone: 'warn' as const },
-  critical: { text: 'text-orange-300', bg: 'bg-orange-500/15', label: 'Critical spending', Icon: AlertTriangle, tone: 'warn' as const },
-  over: { text: 'text-red-300', bg: 'bg-red-500/15', label: 'Limit exceeded', Icon: AlertTriangle, tone: 'bad' as const },
+  safe: { text: 'text-emerald-500', bg: 'bg-emerald-500/15', label: 'Within limit', Icon: ShieldCheck, tone: 'good' as const },
+  warning: { text: 'text-amber-500', bg: 'bg-amber-500/15', label: 'Approaching limit', Icon: AlertTriangle, tone: 'warn' as const },
+  critical: { text: 'text-orange-500', bg: 'bg-orange-500/15', label: 'Critical spending', Icon: AlertTriangle, tone: 'warn' as const },
+  over: { text: 'text-red-500', bg: 'bg-red-500/15', label: 'Limit exceeded', Icon: AlertTriangle, tone: 'bad' as const },
 };
 
 export interface BudgetHeroProps {
@@ -37,7 +37,7 @@ export function BudgetHero({ snapshot, settings, entriesCount }: BudgetHeroProps
         from={snapshot.status === 'safe' ? '#34d399' : snapshot.status === 'warning' ? '#fbbf24' : '#fb7185'}
         to={snapshot.status === 'safe' ? '#22d3ee' : snapshot.status === 'warning' ? '#f97316' : '#ef4444'}
         gradientId="budget-ring"
-        trackClassName="stroke-white/8"
+        trackClassName="stroke-surface3"
       >
         <div className="flex w-[150px] flex-col items-center">
           <span className={`break-words text-center font-bold leading-none tracking-tight text-ink tabular-nums ${spentSize}`}>

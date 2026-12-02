@@ -4,14 +4,12 @@ import { CloudDownload, CloudUpload, Database, FileJson, ShieldCheck, Trash2 } f
 import { ScreenShell } from '../../components/ui/ScreenShell';
 import { SettingsGroup, SettingsRow } from '../../components/ui/SettingsRow';
 import { Card } from '../../components/ui/Card';
-import { CustomButton } from '../../components/CustomButton';
 import { ProgressBar } from '../../components/ui/DataViz';
 import { ConfirmDialog } from '../../components/Modal';
 import { useOS } from '../../context/OSContext';
 import { backupService, type BackupBundle } from '../../db/trackerService';
 import { estimateStorage } from '../../db/indexedDB';
 import { useEffect } from 'react';
-import { EmptyState } from '../../components/ui/DataViz';
 
 type Phase = 'idle' | 'exporting' | 'importing' | 'done' | 'error';
 
@@ -25,7 +23,7 @@ export interface BackupAppProps {
 }
 
 export function BackupApp(_props: BackupAppProps = {}) {
-  const { notify, goBack, refresh } = useOS();
+  const { notify, refresh } = useOS();
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [progress, setProgress] = useState(0);
@@ -110,9 +108,8 @@ export function BackupApp(_props: BackupAppProps = {}) {
   return (
     <ScreenShell
       title="Backup"
-      subtitle="Export, import and restore every app's data"
       icon={<Database className="size-[19px]" />}
-      contentClassName="space-y-5"
+      contentClassName="space-y-4"
     >
       <input
         ref={fileRef}
@@ -122,13 +119,13 @@ export function BackupApp(_props: BackupAppProps = {}) {
         onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
       />
 
-      <Card title="System backup" subtitle="Compile every app's state into a JSON file">
-        <div className="space-y-4 p-4">
+      <Card title="JSON Snapshot">
+        <div className="space-y-3.5 p-4">
           <div className="grid grid-cols-2 gap-3">
             <ActionTile
               icon={<CloudDownload className="size-5" />}
               title="Export"
-              description="Download a JSON snapshot"
+              description="Save JSON"
               accent="from-slate-500 to-zinc-600"
               onClick={handleExport}
               busy={phase === 'exporting'}
@@ -136,7 +133,7 @@ export function BackupApp(_props: BackupAppProps = {}) {
             <ActionTile
               icon={<CloudUpload className="size-5" />}
               title="Import"
-              description="Restore from a JSON file"
+              description="Restore JSON"
               accent="from-sky-500 to-blue-600"
               onClick={() => fileRef.current?.click()}
               busy={phase === 'importing'}
@@ -157,9 +154,9 @@ export function BackupApp(_props: BackupAppProps = {}) {
           )}
 
           {lastBundle && phase === 'done' && (
-            <div className="space-y-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-[12.5px] text-emerald-200">
-              <p className="flex items-center gap-2 font-semibold">
-                <ShieldCheck className="size-4" /> Last backup summary
+            <div className="space-y-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-[12.5px] text-ink">
+              <p className="flex items-center gap-2 font-semibold text-emerald-500">
+                <ShieldCheck className="size-4" /> Backup summary
               </p>
               {(() => {
                 const water = lastBundle.settings['settings:water'] as { dailyTargetMl?: number } | undefined;
@@ -168,7 +165,7 @@ export function BackupApp(_props: BackupAppProps = {}) {
                 const addiction = lastBundle.settings['settings:addiction'] as { challenge?: unknown } | undefined;
                 const profile = lastBundle.device;
                 return (
-                  <ul className="grid grid-cols-2 gap-1.5 text-[11.5px] text-emerald-200/80">
+                  <ul className="grid grid-cols-2 gap-1.5 text-[11.5px] text-ink2">
                     <li>Exported: {new Date(lastBundle.exportedAt).toLocaleString()}</li>
                     <li>Apps: {lastBundle.installed.length}</li>
                     <li>Total records: {totalEntries(lastBundle)}</li>
@@ -206,25 +203,14 @@ export function BackupApp(_props: BackupAppProps = {}) {
         />
       </SettingsGroup>
 
-      <SettingsGroup title="Danger zone" description="Wipes every store and resets to defaults">
+      <SettingsGroup title="Danger zone">
         <SettingsRow
           danger
           icon={<Trash2 className="size-[17px]" />}
-          label="Erase every app's data"
-          description="Keep the app shells, lose every log and setting"
+          label="Erase all app data"
           onClick={() => setConfirm('wipe')}
         />
       </SettingsGroup>
-
-      <EmptyState
-        title="Need to roll back?"
-        description="Pick a previously exported JSON file from your device to import it. Existing data will be replaced."
-        action={
-          <CustomButton variant="outline" onClick={goBack}>
-            Back to device
-          </CustomButton>
-        }
-      />
 
       <ConfirmDialog
         open={confirm === 'import'}

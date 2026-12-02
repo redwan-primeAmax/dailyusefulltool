@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import { Settings } from 'lucide-react';
+import { useResponsive } from '../../hooks/useResponsive';
 import { cn } from '../../utils/cn';
 import { IconButton } from '../CustomButton';
 
@@ -15,7 +15,7 @@ export interface AppHeaderProps {
   className?: string;
 }
 
-/** Collapsing Material-style top app bar with the standard settings trigger. */
+/** Compact Material top app bar with notch clearance and standard settings trigger. */
 export function AppHeader({
   title,
   subtitle,
@@ -25,31 +25,31 @@ export function AppHeader({
   settingsLabel = 'Settings',
   className,
 }: AppHeaderProps) {
+  const { frame } = useResponsive();
+
   return (
-    <motion.header
-      initial={{ y: -18, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+    <header
       className={cn(
-        'glass sticky top-0 z-30 flex items-center gap-3 border-b border-hairline px-4 pb-3 pt-3.5',
+        'sticky top-0 z-30 flex shrink-0 items-center gap-2.5 border-b border-hairline bg-surface/94 px-4 pb-3 backdrop-blur-xl',
+        frame ? 'pt-11' : 'pt-3.5',
         className,
       )}
     >
       {icon && (
-        <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-accentsoft text-accent">
+        <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-accentsoft text-accent">
           {icon}
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-[17px] font-semibold leading-tight tracking-tight text-ink">{title}</h1>
+        <h1 className="truncate text-[17px] font-bold leading-tight tracking-tight text-ink">{title}</h1>
         {subtitle && <p className="truncate text-[11.5px] font-medium text-ink3">{subtitle}</p>}
       </div>
       {actions}
       {onOpenSettings && (
         <IconButton label={settingsLabel} onClick={onOpenSettings} tone="tonal">
-          <Settings className="size-[19px]" />
+          <Settings className="size-[18px]" />
         </IconButton>
       )}
-    </motion.header>
+    </header>
   );
 }

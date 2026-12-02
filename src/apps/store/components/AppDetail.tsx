@@ -1,10 +1,14 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, CloudDownload, Play, Share2, ShieldCheck, Star, Trash2 } from 'lucide-react';
+import { ArrowLeft, CloudDownload, Play, Share2, Star, Trash2 } from 'lucide-react';
 import { AppIcon } from '../../../components/ui/AppIcon';
 import { CustomButton } from '../../../components/CustomButton';
 import { ProgressBar } from '../../../components/ui/DataViz';
+import { useOS } from '../../../context/OSContext';
+import { useResponsive } from '../../../hooks/useResponsive';
 import { cn } from '../../../utils/cn';
+import { buildAppUrl, formatAppHash } from '../../../utils/appRouting';
 import type { AppManifest } from '../../../types';
+import { formatRatingLabel, ratingDistribution } from '../storeModel';
 
 export interface AppDetailProps {
   app: AppManifest;
@@ -17,183 +21,266 @@ export interface AppDetailProps {
   onManage: () => void;
 }
 
-const SCREENSHOT_GRADIENTS = [
-  'from-emerald-400/60 via-teal-400/30 to-transparent',
-  'from-amber-300/60 via-orange-400/30 to-transparent',
-  'from-sky-400/60 via-cyan-400/30 to-transparent',
-];
-
-export function AppDetail({ app, installed, progress, onInstall, onUninstall, onOpen, onClose }: AppDetailProps) {
+export function AppDetail({
+  app,
+  installed,
+  progress,
+  onInstall,
+  onUninstall,
+  onOpen,
+  onClose,
+}: AppDetailProps) {
+  const { notify } = useOS();
+  const { frame } = useResponsive();
   const Icon = app.icon;
   const downloading = progress !== undefined;
+  const ratingText = formatRatingLabel(app);
+  const isNew = ratingText === 'New';
+  const distribution = ratingDistribution(app.rating);
+
+  const handleShare = async () => {
+    const appUrl = buildAppUrl(app.id);
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({ title: app.name, text: app.description, url: appUrl });
+        return;
+      } catch {
+        // User cancelled or share unavailable; fall through cleanly.
+      }
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(appUrl);
+        notify({ title: 'App link copied', description: formatAppHash(app.id), tone: 'info' });
+        return;
+      } catch {
+        // Clipboard unavailable; show URL hash cleanly.
+      }
+    }
+    notify({ title: app.name, description: formatAppHash(app.id), tone: 'info' });
+  };
 
   return (
-    <div
-      className={cn('flex h-full min-h-0 flex-col bg-[#0d1612]')}
+    <motion.div
+      initial={{ opacity: 0, x: 18 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 18 }}
+      transition={{ duration: 0.18 }}
+      className="flex h-full min-h-0 flex-col bg-surface text-ink"
     >
-      {/* Back / title */}
-      <header className="sticky top-0 z-30 flex items-center gap-3 bg-[#0d1612]/80 px-3 py-3 backdrop-blur-lg">
+      {/* Compact sticky top bar */}
+      <header
+        className={cn(
+          'sticky top-0 z-30 flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-surface/92 px-3 backdrop-blur-xl',
+          frame ? 'pb-2 pt-10' : 'py-2',
+        )}
+      >
         <button
           type="button"
-          aria-label="Back"
+          aria-label="Back to Store"
           onClick={onClose}
-          className="tap grid size-10 place-items-center rounded-full text-emerald-100 hover:bg-white/5"
+          className="tap grid size-11 shrink-0 place-items-center rounded-full text-ink2 transition-colors hover:bg-surface2 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
         >
           <ArrowLeft className="size-5" />
         </button>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[15px] font-semibold text-emerald-50">{app.name}</h1>
-          <p className="truncate text-[11px] font-medium text-emerald-300/70">{app.developer}</p>
+
+        <div className="min-w-0 flex-1 text-center">
+          <h1 className="truncate text-[14.5px] font-semibold text-ink">{app.name}</h1>
         </div>
-        <button type="button" aria-label="Share"
-          onClick={() => {
-            if (typeof navigator !== 'undefined' && navigator.share) {
-              void navigator.share({ title: app.name, text: app.description }).catch(() => {});
-            }
-          }}
-          className="tap grid size-10 place-items-center rounded-full text-emerald-100 hover:bg-white/5">
+
+        <button
+          type="button"
+          aria-label={`Share ${app.name}`}
+          onClick={() => void handleShare()}
+          className="tap grid size-11 shrink-0 place-items-center rounded-full text-ink2 transition-colors hover:bg-surface2 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+        >
           <Share2 className="size-[18px]" />
         </button>
       </header>
 
-      {/* Body */}
-      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pb-32">
-        {/* Hero */}
-        <div className="relative px-4 pt-5">
+      {/* Scrollable body */}
+      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pb-28">
+        {/* Hero lockup */}
+        <section className="px-5 pt-6">
           <div className="flex items-start gap-4">
             <AppIcon icon={Icon} gradient={app.gradient} size="xl" />
-            <div className="min-w-0 flex-1 pt-2">
-              <h2 className="text-[22px] font-bold leading-tight text-emerald-50">{app.name}</h2>
-              <p className="text-[12.5px] font-semibold text-emerald-400">{app.developer}</p>
-              <div className="mt-2 flex items-center gap-2 text-[11px] text-emerald-200/60">
-                {app.reviews === 'New' ? (
-                  <span className="font-bold text-emerald-300">New · no reviews</span>
-                ) : (
-                  <span className="flex items-center gap-0.5 font-bold text-amber-400">
-                    <Star className="size-3 fill-amber-400" /> {app.rating}
-                  </span>
+            <div className="min-w-0 flex-1 pt-1">
+              <h2 className="text-[22px] font-bold leading-tight tracking-tight text-ink [text-wrap:balance]">
+                {app.name}
+              </h2>
+              <p className="mt-1 text-[13.5px] font-semibold text-accent">{app.developer}</p>
+              <p className="mt-1.5 text-[12px] text-ink3">
+                {app.category}
+                {app.subcategory !== app.category && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    {app.subcategory}
+                  </>
                 )}
-                <span>·</span>
-                <span>{app.sizeMb} MB</span>
-                <span>·</span>
-                <span className="uppercase tracking-wider text-emerald-300/80">{app.category}</span>
-              </div>
+              </p>
             </div>
           </div>
-        </div>
 
-        {/* Action */}
-        <div className="mt-5 px-4">
-          {installed ? (
-            <div className="flex gap-3">
-              <CustomButton fullWidth size="lg" variant="success" onClick={onOpen} leadingIcon={<Play className="size-4" />}>
-                Open
-              </CustomButton>
-              <CustomButton
-                size="lg"
-                variant="danger"
-                onClick={onUninstall}
-                leadingIcon={<Trash2 className="size-4" />}
-              >
-                Uninstall
-              </CustomButton>
-            </div>
-          ) : (
-            <CustomButton
-              fullWidth
-              size="lg"
-              onClick={onInstall}
-              loading={downloading}
-              leadingIcon={downloading ? undefined : <CloudDownload className="size-[18px]" />}
-              className="!bg-gradient-to-r !from-emerald-400 !to-teal-500 !text-emerald-950 !font-extrabold shadow-lg shadow-emerald-500/30"
-            >
-              {downloading ? `Installing ${Math.round(progress ?? 0)}%` : 'Install'}
-            </CustomButton>
-          )}
-          {downloading && (
-            <div className="mt-3">
-              <ProgressBar value={progress ?? 0} height={8} tone="good" />
-            </div>
-          )}
-        </div>
-
-        {/* Stats strip */}
-        <div className="mt-6 border-y border-emerald-500/10 bg-emerald-900/10 px-4 py-3 grid grid-cols-4 text-center">
-          {[
-            { v: app.reviews === 'New' ? 'New' : `${app.rating}`, l: 'Rating', sub: app.reviews === 'New' ? 'No reviews yet' : app.reviews, icon: app.reviews !== 'New' },
-            { v: app.sizeMb, l: 'Size', sub: 'MB' },
-            { v: app.installs, l: 'Downloads' },
-            { v: app.version, l: 'Version' },
-          ].map((s) => (
-            <div key={s.l} className="flex flex-col items-center">
-              <span className="flex items-center gap-0.5 text-[14px] font-bold text-emerald-100">
-                {s.icon ? <Star className="size-3 fill-amber-400 text-amber-400" /> : null}
-                {s.v}
-              </span>
-              <span className="text-[9.5px] font-bold uppercase tracking-widest text-emerald-300/60">{s.l}</span>
-              {s.sub && <span className="text-[9px] text-emerald-200/40">{s.sub}</span>}
-            </div>
-          ))}
-        </div>
-
-        {/* Screenshots */}
-        <div className="no-scrollbar mt-5 flex gap-3 overflow-x-auto px-4 pb-1">
-          {SCREENSHOT_GRADIENTS.map((g, i) => (
-            <motion.div
-              key={g}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.08 }}
-              className={`grid h-48 w-28 shrink-0 place-items-center rounded-[24px] border border-emerald-400/10 bg-gradient-to-b ${g}`}
-            >
-              <div className="grid size-12 place-items-center rounded-2xl border border-white/20 bg-white/10 backdrop-blur">
-                <Icon className="size-7 text-white" strokeWidth={2.4} />
+          {/* Primary CTA area */}
+          <div className="mt-6">
+            {installed ? (
+              <div className="flex gap-2.5">
+                <CustomButton
+                  fullWidth
+                  size="lg"
+                  variant="primary"
+                  onClick={onOpen}
+                  leadingIcon={<Play className="size-4" />}
+                >
+                  Open
+                </CustomButton>
+                {!app.core && (
+                  <CustomButton
+                    size="lg"
+                    variant="outline"
+                    onClick={onUninstall}
+                    leadingIcon={<Trash2 className="size-4 text-red-400" />}
+                    className="shrink-0 text-red-400 hover:bg-red-500/10"
+                  >
+                    Uninstall
+                  </CustomButton>
+                )}
               </div>
-            </motion.div>
-          ))}
-        </div>
+            ) : (
+              <CustomButton
+                fullWidth
+                size="lg"
+                variant="primary"
+                onClick={onInstall}
+                loading={downloading}
+                leadingIcon={downloading ? undefined : <CloudDownload className="size-[18px]" />}
+              >
+                {downloading ? `Installing ${Math.round(progress ?? 0)}%` : 'Install'}
+              </CustomButton>
+            )}
 
-        {/* About */}
-        <section className="space-y-3 px-4 pt-6">
-          <h3 className="text-[12px] font-bold uppercase tracking-[0.2em] text-emerald-400/80">About this app</h3>
-          <p className="text-[13.5px] leading-relaxed text-emerald-50/85">{app.description}</p>
-          <ul className="mt-2 space-y-2.5">
-            {app.highlights.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-[12.5px] text-emerald-100/80">
-                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-400" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+            {downloading && (
+              <div className="mt-3">
+                <ProgressBar value={progress ?? 0} height={6} tone="good" />
+              </div>
+            )}
+          </div>
         </section>
 
-        {/* Ratings bar */}
-        <section className="space-y-2 px-4 pt-6">
-          <h3 className="text-[12px] font-bold uppercase tracking-[0.2em] text-emerald-400/80">Ratings & reviews</h3>
-          {app.reviews === 'New' ? (
-            <p className="rounded-2xl border border-emerald-400/10 bg-emerald-900/10 p-4 text-[12px] leading-relaxed text-emerald-100/65">
-              This app is new to the store. There are no user ratings or reviews yet.
+        {/* Clean 4-column specs bar */}
+        <section
+          aria-label="App specifications"
+          className="mt-6 grid grid-cols-4 divide-x divide-hairline border-y border-hairline bg-surface2/50 py-3.5 text-center"
+        >
+          <SpecItem
+            value={
+              isNew ? (
+                <span className="text-accent">New</span>
+              ) : (
+                <span className="inline-flex items-center gap-0.5">
+                  {ratingText}
+                  <Star className="size-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+                </span>
+              )
+            }
+            label={isNew ? 'Release' : `${app.reviews} reviews`}
+          />
+          <SpecItem value={`${app.sizeMb} MB`} label="Size" />
+          <SpecItem value={app.installs === '—' ? 'New' : app.installs} label="Installs" />
+          <SpecItem value={`v${app.version}`} label="Version" />
+        </section>
+
+        {/* Feature highlights deck */}
+        {app.highlights.length > 0 && (
+          <section className="mt-6" aria-labelledby="detail-preview-heading">
+            <h3 id="detail-preview-heading" className="px-5 text-[15px] font-bold text-ink">
+              Feature highlights
+            </h3>
+            <div className="no-scrollbar mt-3 flex snap-x gap-3 overflow-x-auto px-5 pb-1">
+              {app.highlights.map((item, idx) => (
+                <div
+                  key={item}
+                  className="flex w-[216px] shrink-0 snap-start flex-col justify-between rounded-[20px] border border-hairline bg-surface2 p-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11.5px] font-semibold text-ink3 tabular-nums">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span
+                      className="grid size-7 place-items-center rounded-lg bg-surface3"
+                      style={{ color: app.accent }}
+                    >
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <p className="mt-5 text-[13.5px] font-semibold leading-snug text-ink">
+                    {item}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* About this app */}
+        <section className="mt-7 px-5" aria-labelledby="detail-about-heading">
+          <h3 id="detail-about-heading" className="text-[15px] font-bold text-ink">
+            About this app
+          </h3>
+          <p className="mt-2 text-[14px] leading-relaxed text-ink2">
+            {app.description}
+          </p>
+          <dl className="mt-4 divide-y divide-hairline rounded-2xl border border-hairline bg-surface2/60 px-4">
+            <InfoRow label="Developer" value={app.developer} />
+            <InfoRow label="Category" value={`${app.category}${app.subcategory !== app.category ? ` · ${app.subcategory}` : ''}`} />
+            <InfoRow label="Storage" value="Local IndexedDB (offline-ready)" />
+          </dl>
+        </section>
+
+        {/* Ratings & reviews */}
+        <section className="mt-7 border-t border-hairline px-5 pt-6" aria-labelledby="detail-ratings-heading">
+          <h3 id="detail-ratings-heading" className="text-[15px] font-bold text-ink">
+            Ratings & reviews
+          </h3>
+          {isNew ? (
+            <p className="mt-2.5 rounded-2xl border border-hairline bg-surface2 px-4 py-3.5 text-[13px] leading-relaxed text-ink2">
+              This app was recently added to Web OS. No user ratings or reviews yet.
             </p>
           ) : (
-            <div className="flex items-center gap-5 py-2">
-              <div className="text-center">
-                <p className="text-[36px] font-light leading-none text-emerald-50">{app.rating}</p>
-                <div className="mt-1 flex justify-center gap-0.5">
+            <div className="mt-3.5 flex items-center gap-6">
+              <div className="shrink-0 text-center">
+                <p className="text-[40px] font-bold leading-none tracking-tight text-ink tabular-nums">
+                  {ratingText}
+                </p>
+                <div className="mt-1.5 flex justify-center gap-0.5" aria-label={`${ratingText} out of 5 stars`}>
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
-                      className={`size-3 ${i < Math.round(app.rating) ? 'fill-amber-400 text-amber-400' : 'text-emerald-900'}`}
+                      className={
+                        i < Math.round(app.rating)
+                          ? 'size-3 fill-amber-400 text-amber-400'
+                          : 'size-3 text-ink3/40'
+                      }
+                      aria-hidden="true"
                     />
                   ))}
                 </div>
-                <p className="mt-1 text-[10px] text-emerald-300/60">{app.reviews} reviews</p>
+                <p className="mt-1 text-[11px] font-medium text-ink3 tabular-nums">
+                  {app.reviews} reviews
+                </p>
               </div>
-              <div className="flex-1 space-y-1">
-                {[92, 6, 1, 0.6, 0.4].map((w, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <span className="w-1 text-[9px] text-emerald-300/60">{5 - i}</span>
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-emerald-900/40">
-                      <div className="h-full rounded-full bg-emerald-400" style={{ width: `${w}%` }} />
+
+              <div className="flex-1 space-y-1.5">
+                {distribution.map((pct, i) => (
+                  <div key={5 - i} className="flex items-center gap-2.5">
+                    <span className="w-2.5 text-right text-[11px] font-semibold text-ink3 tabular-nums">
+                      {5 - i}
+                    </span>
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface3">
+                      <div
+                        className="h-full rounded-full bg-accent"
+                        style={{ width: `${pct}%` }}
+                      />
                     </div>
                   </div>
                 ))}
@@ -202,10 +289,28 @@ export function AppDetail({ app, installed, progress, onInstall, onUninstall, on
           )}
         </section>
 
-        <p className="px-4 pt-6 text-center text-[10.5px] text-emerald-300/40">
-          Web OS mini-app · Details provided by the app publisher
+        <p className="mt-8 px-5 text-center text-[11.5px] text-ink3">
+          Web OS mini-app · Data stays stored locally on your device
         </p>
       </div>
+    </motion.div>
+  );
+}
+
+function SpecItem({ value, label }: { value: React.ReactNode; label: string }) {
+  return (
+    <div className="flex flex-col items-center px-2">
+      <span className="text-[14px] font-bold text-ink tabular-nums">{value}</span>
+      <span className="mt-0.5 truncate text-[11px] text-ink3">{label}</span>
+    </div>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-2.5 text-[12.5px]">
+      <dt className="shrink-0 text-ink3">{label}</dt>
+      <dd className="truncate font-medium text-ink">{value}</dd>
     </div>
   );
 }

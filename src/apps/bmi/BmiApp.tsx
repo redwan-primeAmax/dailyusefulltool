@@ -65,8 +65,8 @@ export function BmiApp() {
   }, [unit, height, heightFt, heightIn]);
 
   return (
-    <ScreenShell title="BMI Calculator" subtitle="Body Mass Index" icon={<Activity className="size-4" />}
-      contentClassName="!space-y-5"
+    <ScreenShell title="BMI Calculator" icon={<Activity className="size-4" />}
+      contentClassName="!space-y-4"
       onOpenSettings={() => openScreen('bmi', 'settings')}>
 
       <Segmented value={unit} onChange={v => setUnit(v as Unit)} ariaLabel="unit"
@@ -92,22 +92,19 @@ export function BmiApp() {
       </div>
 
       {/* Result */}
-      <div className="flex flex-col items-center gap-5 card py-6">
-        <CircularProgress value={Math.max(0, Math.min(1, progress))} size={180} thickness={16}
-          from={category.color} to={category.color + '99'} gradientId="bmi-ring" trackClassName="stroke-white/8">
+      <div className="flex flex-col items-center gap-4 card py-5">
+        <CircularProgress value={Math.max(0, Math.min(1, progress))} size={172} thickness={15}
+          from={category.color} to={category.color + '99'} gradientId="bmi-ring" trackClassName="stroke-surface3">
           <div className="text-center">
-            <p className="text-[38px] font-bold text-ink leading-none">{bmiRounded.toFixed(1)}</p>
-            <p className="text-[11px] font-semibold text-ink3 mt-1">BMI · kg/m²</p>
+            <p className="text-[36px] font-bold text-ink leading-none tabular-nums">{bmiRounded.toFixed(1)}</p>
+            <p className="text-[11px] font-semibold text-ink3 mt-1">kg/m²</p>
           </div>
         </CircularProgress>
 
-        <div className="text-center">
-          <span className="inline-block rounded-full px-4 py-1.5 text-[13px] font-bold"
-            style={{ background: category.color + '22', color: category.color }}>
-            {category.label}
-          </span>
-          <p className="mt-2 text-[12px] text-ink3 max-w-[260px] leading-relaxed">{category.tip}</p>
-        </div>
+        <span className="inline-block rounded-full px-4 py-1 text-[13px] font-bold"
+          style={{ background: category.color + '22', color: category.color }}>
+          {category.label}
+        </span>
 
         {/* Scale — segments sized proportionally to their BMI range */}
         <div className="w-full px-2">
@@ -136,15 +133,12 @@ export function BmiApp() {
       </div>
 
       {/* Ideal weight */}
-      <div className="card p-4">
-        <p className="text-[12px] font-bold text-ink mb-2">Healthy Weight Range</p>
-        <p className="text-[15px] font-semibold text-emerald-400">
+      <div className="card flex items-center justify-between p-4">
+        <p className="text-[12.5px] font-bold text-ink">Healthy Range</p>
+        <p className="text-[15px] font-bold text-emerald-500 tabular-nums">
           {idealWeight.min} – {idealWeight.max} {unit === 'metric' ? 'kg' : 'lb'}
         </p>
-        <p className="text-[11px] text-ink3 mt-1">For a BMI between 18.5 and 24.9 at your height</p>
       </div>
-
-      <p className="text-[10.5px] text-ink3 text-center">BMI is a screening tool, not a diagnostic measure.</p>
     </ScreenShell>
   );
 }

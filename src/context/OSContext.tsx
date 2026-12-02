@@ -18,10 +18,17 @@ import type {
 } from '../types';
 import { DEFAULT_DEVICE, SETTINGS_KEYS, appService, seedIfFirstRun, settingsService } from '../db/trackerService';
 import { useIndexedDB } from '../hooks/useIndexedDB';
+import {
+  DEFAULT_DOCUMENT_TITLE,
+  formatAppHash,
+  getAppRouteMeta,
+  parseAppHash,
+} from '../utils/appRouting';
 import { uid } from '../utils/format';
 
 interface OSContextValue {
   ready: boolean;
+  booted: boolean;
   persistent: boolean;
   installed: AppId[];
   installedMap: Record<AppId, InstalledAppRecord>;
@@ -58,8 +65,31 @@ const OSContext = createContext<OSContextValue | null>(null);
  */
 const CORE_APPS: AppId[] = ['store', 'backup'];
 
+function replaceLocationHash(nextHash: string) {
+  if (typeof window === 'undefined') return;
+  const targetUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
+  window.history.replaceState(null, '', targetUrl);
+}
+
+function pushLocationHash(nextHash: string) {
+  if (typeof window === 'undefined') return;
+  const targetUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
+  window.history.pushState(null, '', targetUrl);
+}
+
+function buildRouteStack(appId: AppId, screen: ScreenId): OSRoute[] {
+  if (screen === 'settings') {
+    return [
+      { appId, screen: 'main', key: `${appId}-main-${uid()}` },
+      { appId, screen: 'settings', key: `${appId}-settings-${uid()}` },
+    ];
+  }
+  return [{ appId, screen: 'main', key: `${appId}-main-${uid()}` }];
+}
+
 export function OSProvider({ children }: { children: ReactNode }) {
   const { ready, persistent } = useIndexedDB();
+  const [booted, setBooted] = useState(false);
   const [installed, setInstalled] = useState<InstalledAppRecord[]>([]);
   const [installing, setInstalling] = useState<Partial<Record<AppId, number>>>({});
   const [stack, setStack] = useState<OSRoute[]>([]);
@@ -68,46 +98,32 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const [shadeOpen, setShadeOpen] = useState(false);
   const [immersive, setImmersive] = useState(false);
   const [recent, setRecent] = useState<AppId[]>([]);
+
   const timers = useRef<number[]>([]);
+  const installedRef = useRef<InstalledAppRecord[]>([]);
+  const stackRef = useRef<OSRoute[]>([]);
+  const applyingFromUrlRef = useRef(false);
+  const autoInstallingRef = useRef<Set<AppId>>(new Set());
 
-  /* ----------------------------- boot ----------------------------- */
+  installedRef.current = installed;
+  stackRef.current = stack;
 
-  const refresh = useCallback(async () => {
-    try {
-      const [records, deviceSettings] = await Promise.all([
-        appService.list(),
-        settingsService.device(),
-      ]);
-      setInstalled(records);
-      setDeviceState(deviceSettings);
-    } catch (error) {
-      console.warn('[os] refresh failed', error);
-    }
+  /* ----------------------------- toasts ---------------------------- */
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  useEffect(() => {
-    if (!ready) return;
-    let active = true;
-    (async () => {
-      try {
-        await seedIfFirstRun();
-        const [records, deviceSettings] = await Promise.all([
-          appService.list(),
-          settingsService.device(),
-        ]);
-        if (!active) return;
-        setInstalled(records);
-        setDeviceState(deviceSettings);
-      } catch (error) {
-        console.warn('[os] boot failed', error);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [ready]);
-
-  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  const notify = useCallback((toast: Omit<ToastMessage, 'id'>) => {
+    const id = uid();
+    setToasts((prev) => [...prev.slice(-2), { ...toast, id }]);
+    const timer = window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+      // Release the handle so the array cannot grow without bound.
+      timers.current = timers.current.filter((t) => t !== timer);
+    }, 2800);
+    timers.current.push(timer);
+  }, []);
 
   /* --------------------------- navigation -------------------------- */
 
@@ -128,25 +144,22 @@ export function OSProvider({ children }: { children: ReactNode }) {
       // instance, otherwise the back button appears to do nothing.
       setStack((prev) => {
         const top = prev[prev.length - 1];
-        if (top && top.appId === appId) return prev;
+        if (top && top.appId === appId && top.screen === 'main') return prev;
         return [...prev, { appId, screen: 'main', key: `${appId}-main-${uid()}` }];
       });
     },
     [pushRecent],
   );
 
-  const openScreen = useCallback(
-    (appId: AppId, screen: ScreenId) => {
-      setShadeOpen(false);
-      setStack((prev) => {
-        if (prev.length === 0) return [{ appId, screen, key: `${appId}-${screen}-${uid()}` }];
-        const top = prev[prev.length - 1];
-        if (top.appId === appId && top.screen === screen) return prev;
-        return [...prev, { appId, screen, key: `${appId}-${screen}-${uid()}` }];
-      });
-    },
-    [],
-  );
+  const openScreen = useCallback((appId: AppId, screen: ScreenId) => {
+    setShadeOpen(false);
+    setStack((prev) => {
+      if (prev.length === 0) return [{ appId, screen, key: `${appId}-${screen}-${uid()}` }];
+      const top = prev[prev.length - 1];
+      if (top.appId === appId && top.screen === screen) return prev;
+      return [...prev, { appId, screen, key: `${appId}-${screen}-${uid()}` }];
+    });
+  }, []);
 
   const goBack = useCallback(() => {
     setStack((prev) => prev.slice(0, -1));
@@ -157,22 +170,175 @@ export function OSProvider({ children }: { children: ReactNode }) {
     setStack([]);
   }, []);
 
-  /* ----------------------------- toasts ---------------------------- */
+  /* ---------------------- deep-link resolution --------------------- */
 
-  const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+  const ensureInstalledSilently = useCallback(
+    async (
+      appId: AppId,
+      knownRecords: InstalledAppRecord[],
+    ): Promise<{ records: InstalledAppRecord[]; autoInstalled: boolean }> => {
+      if (CORE_APPS.includes(appId) || knownRecords.some((r) => r.appId === appId)) {
+        return { records: knownRecords, autoInstalled: false };
+      }
+      const meta = getAppRouteMeta(appId);
+      if (!meta) return { records: knownRecords, autoInstalled: false };
+
+      if (autoInstallingRef.current.has(appId)) {
+        return { records: knownRecords, autoInstalled: false };
+      }
+      autoInstallingRef.current.add(appId);
+      try {
+        const record = await appService.install({ id: appId, version: meta.version });
+        const nextRecords = [...knownRecords.filter((r) => r.appId !== appId), record];
+        installedRef.current = nextRecords;
+        setInstalled(nextRecords);
+        return { records: nextRecords, autoInstalled: true };
+      } catch (error) {
+        console.warn('[os] auto-install failed for deep link', appId, error);
+        return { records: knownRecords, autoInstalled: false };
+      } finally {
+        autoInstallingRef.current.delete(appId);
+      }
+    },
+    [],
+  );
+
+  const applyUrlHash = useCallback(
+    async (rawHash: string, knownRecords?: InstalledAppRecord[]) => {
+      const parsed = parseAppHash(rawHash);
+
+      if (parsed.status === 'home') {
+        if (stackRef.current.length > 0) {
+          applyingFromUrlRef.current = true;
+          setShadeOpen(false);
+          setStack([]);
+        }
+        return;
+      }
+
+      if (parsed.status === 'unknown') {
+        replaceLocationHash('');
+        if (stackRef.current.length > 0) {
+          applyingFromUrlRef.current = true;
+          setShadeOpen(false);
+          setStack([]);
+        }
+        notify({ title: 'App not found', description: parsed.raw, tone: 'warning' });
+        return;
+      }
+
+      const { appId, screen, canonicalHash } = parsed;
+      const meta = getAppRouteMeta(appId);
+      const sourceRecords = knownRecords ?? installedRef.current;
+
+      const { autoInstalled } = await ensureInstalledSilently(appId, sourceRecords);
+
+      if (typeof window !== 'undefined' && window.location.hash !== canonicalHash) {
+        replaceLocationHash(canonicalHash);
+      }
+
+      const top = stackRef.current[stackRef.current.length - 1];
+      if (!top || top.appId !== appId || top.screen !== screen) {
+        applyingFromUrlRef.current = true;
+        setShadeOpen(false);
+        pushRecent(appId);
+        setStack(buildRouteStack(appId, screen));
+      }
+
+      if (autoInstalled && meta) {
+        notify({
+          title: `${meta.name} installed`,
+          description: 'Ready to use',
+          tone: 'success',
+        });
+      }
+    },
+    [ensureInstalledSilently, notify, pushRecent],
+  );
+
+  /* ----------------------------- boot ----------------------------- */
+
+  const refresh = useCallback(async () => {
+    try {
+      const [records, deviceSettings] = await Promise.all([
+        appService.list(),
+        settingsService.device(),
+      ]);
+      installedRef.current = records;
+      setInstalled(records);
+      setDeviceState(deviceSettings);
+    } catch (error) {
+      console.warn('[os] refresh failed', error);
+    }
   }, []);
 
-  const notify = useCallback((toast: Omit<ToastMessage, 'id'>) => {
-    const id = uid();
-    setToasts((prev) => [...prev.slice(-2), { ...toast, id }]);
-    const timer = window.setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-      // Release the handle so the array cannot grow without bound.
-      timers.current = timers.current.filter((t) => t !== timer);
-    }, 2800);
-    timers.current.push(timer);
-  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    let active = true;
+    (async () => {
+      try {
+        await seedIfFirstRun();
+        const [records, deviceSettings] = await Promise.all([
+          appService.list(),
+          settingsService.device(),
+        ]);
+        if (!active) return;
+        installedRef.current = records;
+        setInstalled(records);
+        setDeviceState(deviceSettings);
+
+        if (typeof window !== 'undefined' && window.location.hash) {
+          await applyUrlHash(window.location.hash, records);
+        }
+      } catch (error) {
+        console.warn('[os] boot failed', error);
+      } finally {
+        if (active) setBooted(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [ready, applyUrlHash]);
+
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  /* -------------------- browser URL hash sync ---------------------- */
+
+  useEffect(() => {
+    if (!booted || typeof window === 'undefined') return;
+    const onLocationChange = () => {
+      void applyUrlHash(window.location.hash);
+    };
+    window.addEventListener('hashchange', onLocationChange);
+    window.addEventListener('popstate', onLocationChange);
+    return () => {
+      window.removeEventListener('hashchange', onLocationChange);
+      window.removeEventListener('popstate', onLocationChange);
+    };
+  }, [booted, applyUrlHash]);
+
+  const currentRoute = stack[stack.length - 1] ?? null;
+
+  useEffect(() => {
+    if (!booted || typeof window === 'undefined') return;
+
+    const meta = currentRoute ? getAppRouteMeta(currentRoute.appId) : undefined;
+    document.title = meta ? `${meta.name} · Web OS` : DEFAULT_DOCUMENT_TITLE;
+
+    if (applyingFromUrlRef.current) {
+      applyingFromUrlRef.current = false;
+      return;
+    }
+
+    const desiredHash = currentRoute
+      ? formatAppHash(currentRoute.appId, currentRoute.screen)
+      : '';
+
+    if (window.location.hash !== desiredHash) {
+      pushLocationHash(desiredHash);
+    }
+  }, [booted, currentRoute]);
 
   /* ---------------------------- installs --------------------------- */
 
@@ -197,7 +363,11 @@ export function OSProvider({ children }: { children: ReactNode }) {
       try {
         const record = await appService.install({ id: appId, version });
         if (!cancelled) {
-          setInstalled((prev) => [...prev.filter((r) => r.appId !== appId), record]);
+          setInstalled((prev) => {
+            const next = [...prev.filter((r) => r.appId !== appId), record];
+            installedRef.current = next;
+            return next;
+          });
         }
       } catch (error) {
         console.error('[os] install failed', appId, error);
@@ -217,7 +387,11 @@ export function OSProvider({ children }: { children: ReactNode }) {
 
   const uninstall = useCallback(async (appId: AppId) => {
     await appService.uninstall(appId);
-    setInstalled((prev) => prev.filter((r) => r.appId !== appId));
+    setInstalled((prev) => {
+      const next = prev.filter((r) => r.appId !== appId);
+      installedRef.current = next;
+      return next;
+    });
     // Navigation deliberately stays untouched. In particular, removing an
     // app from a Store detail/profile view must leave the user in that Store
     // section instead of ejecting them home. If an app happens to be running,
@@ -286,11 +460,12 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const value = useMemo<OSContextValue>(
     () => ({
       ready,
+      booted,
       persistent,
       installed: installedIds,
       installedMap,
       installing,
-      route: stack[stack.length - 1] ?? null,
+      route: currentRoute,
       stack,
       device,
       toasts,
@@ -314,10 +489,12 @@ export function OSProvider({ children }: { children: ReactNode }) {
     }),
     [
       ready,
+      booted,
       persistent,
       installedIds,
       installedMap,
       installing,
+      currentRoute,
       stack,
       device,
       toasts,

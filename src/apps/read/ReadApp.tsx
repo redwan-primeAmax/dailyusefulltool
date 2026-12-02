@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, ChevronLeft, Clock } from 'lucide-react';
 import { ScreenShell } from '../../components/ui/ScreenShell';
 import { useOS } from '../../context/OSContext';
+import { useResponsive } from '../../hooks/useResponsive';
 import { useSettings } from '../../hooks/useTracker';
 import { readAll } from '../../db/indexedDB';
 import {
@@ -18,6 +19,7 @@ const THEMES = {
 
 export function ReadApp() {
   const { openScreen } = useOS();
+  const { frame } = useResponsive();
   const { settings } = useSettings<ReadSettings>(SETTINGS_KEYS.read, DEFAULT_READ);
   const [readings, setReadings] = useState<Reading[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -38,9 +40,9 @@ export function ReadApp() {
   if (open) {
     return (
       <div className={`flex h-full min-h-0 flex-col ${theme.bg}`}>
-        <header className="sticky top-0 z-20 flex items-center gap-3 px-4 py-3 backdrop-blur">
+        <header className={`sticky top-0 z-20 flex items-center gap-3 border-b border-hairline px-4 pb-3 backdrop-blur ${frame ? 'pt-11' : 'pt-3'}`}>
           <button type="button" onClick={() => setOpenId(null)}
-            className="tap grid size-10 place-items-center rounded-full bg-black/5 text-current">
+            className="tap grid size-10 place-items-center rounded-xl bg-black/5 text-current">
             <ChevronLeft className="size-5" />
           </button>
           <div className="min-w-0 flex-1">
@@ -65,7 +67,7 @@ export function ReadApp() {
   return (
     <ScreenShell
       title="Read"
-      subtitle={`${readings.length} readings · library`}
+      subtitle={`${readings.length} items`}
       icon={<BookOpen className="size-[19px]" />}
       onOpenSettings={() => openScreen('read', 'settings')}
       contentClassName="space-y-3"

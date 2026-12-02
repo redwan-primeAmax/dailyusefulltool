@@ -13,11 +13,11 @@ import { LiquidTransition } from './components/LiquidTransition';
 import type { ExamPage } from './examModel';
 import { useExamTracker } from './useExamTracker';
 
-const PAGE_CONTENT: Record<ExamPage, { title: string; subtitle: string; icon: typeof GraduationCap }> = {
-  home: { title: 'Exam Tracker', subtitle: 'Exam readiness and subject progress', icon: GraduationCap },
-  today: { title: "Today's Plan", subtitle: 'Your next focused study sections', icon: CalendarDays },
-  addSubject: { title: 'Add Subject', subtitle: 'Create or update an exam subject', icon: BookOpenCheck },
-  settings: { title: 'Settings', subtitle: 'Gemini API configuration', icon: GraduationCap },
+const PAGE_CONTENT: Record<ExamPage, { title: string; icon: typeof GraduationCap }> = {
+  home: { title: 'Exam Tracker', icon: GraduationCap },
+  today: { title: "Today's Plan", icon: CalendarDays },
+  addSubject: { title: 'Add Subject', icon: BookOpenCheck },
+  settings: { title: 'Exam Settings', icon: GraduationCap },
 };
 
 export function ExamTrackerApp() {
@@ -48,38 +48,32 @@ export function ExamTrackerApp() {
 
   const completeCategory = (subjectId: string, categoryId: string) => {
     tracker.setCategoryCompleted(subjectId, categoryId, true);
-    notify({
-      title: 'Section complete',
-      description: 'Great work. Your exam readiness has been updated.',
-      tone: 'success',
-    });
+    notify({ title: 'Section complete', tone: 'success' });
   };
 
   return (
     <ScreenShell
       title={pageContent.title}
-      subtitle={pageContent.subtitle}
-      icon={<pageContent.icon className="size-5" />}
+      icon={<pageContent.icon className="size-[18px]" />}
       scrollKey={page}
-      contentClassName="!space-y-0 !px-0 !pt-4"
-      headerActions={(
+      contentClassName="!space-y-0 !px-0 !pt-3.5"
+      headerActions={
         <IconButton
-          label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-haspopup="dialog"
           aria-expanded={menuOpen}
           aria-controls="exam-tracker-navigation"
           onClick={() => setMenuOpen((open) => !open)}
-          tone="glass"
+          tone="tonal"
           className="rounded-xl"
         >
-          <Menu className="size-5" />
+          <Menu className="size-[18px]" />
         </IconButton>
-      )}
+      }
     >
       {!tracker.loaded ? (
-        <div className="flex min-h-56 flex-col items-center justify-center gap-3 px-5 text-center" role="status" aria-live="polite">
-          <span className="h-7 w-7 animate-spin rounded-full border-2 border-emerald-200/25 border-t-emerald-200" />
-          <p className="text-sm font-medium text-slate-400">Loading your exam plan…</p>
+        <div className="flex min-h-48 items-center justify-center px-4" role="status" aria-live="polite">
+          <span className="size-6 animate-spin rounded-full border-2 border-hairline border-t-accent" />
         </div>
       ) : (
         <>

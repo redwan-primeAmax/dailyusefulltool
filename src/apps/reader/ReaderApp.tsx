@@ -111,16 +111,10 @@ export function ReaderApp() {
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-[26px] border border-hairline p-5"
+            className="rounded-[24px] border border-hairline p-4"
             style={{ background: `${accent}14` }}
           >
-            <motion.div
-              className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full blur-3xl"
-              style={{ background: `${accent}33` }}
-              animate={{ opacity: [0.4, 0.75, 0.4] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <div className="relative flex items-center justify-between">
+            <div className="flex items-center justify-between">
               <div>
                 <p className="text-[10.5px] font-bold uppercase tracking-[0.18em]" style={{ color: accent }}>
                   {session.pomoPhase === 'focus' ? 'Focus block' : 'Break'}
@@ -161,9 +155,6 @@ export function ReaderApp() {
           accent={accent}
         />
 
-        <p className="text-center text-[11px] text-ink3">
-          Session keeps running in the background — a badge appears in the nav bar.
-        </p>
       </ScreenShell>
     );
   }
@@ -172,10 +163,9 @@ export function ReaderApp() {
   return (
     <ScreenShell
       title="Reader"
-      subtitle="Word groups or line-by-line reading"
       icon={<BookOpenCheck className="size-[19px]" />}
       onOpenSettings={() => openScreen('reader', 'settings')}
-      contentClassName="!space-y-4"
+      contentClassName="!space-y-3.5"
     >
       <div className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
@@ -218,8 +208,7 @@ export function ReaderApp() {
             <Timer className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[13.5px] font-bold text-ink">Pomodoro mode</p>
-            <p className="text-[11.5px] text-ink3">Run the reader inside a focus timer</p>
+            <p className="text-[13.5px] font-bold text-ink">Pomodoro timer</p>
           </div>
           <Toggle label="Pomodoro mode" checked={usePomodoro} onChange={setUsePomodoro} />
         </div>
@@ -251,17 +240,8 @@ export function ReaderApp() {
         disabled={!readerSettingsLoaded || !canStart}
         leadingIcon={<Play className="size-[18px]" />}
       >
-        {readerSettingsLoaded ? 'Start reading' : 'Loading settings…'}
+        {readerSettingsLoaded ? 'Start reading' : 'Loading…'}
       </CustomButton>
-
-      <p className="text-center text-[11px] leading-relaxed text-ink3">
-        {!readerSettingsLoaded
-          ? 'Loading your saved Reader settings…'
-          : readingMode === 'lines'
-            ? 'Shows one full-stop-delimited line at a time (. / ।). Any trailing text appears as the final line.'
-            : `Reads ${chunkSize} word${chunkSize === 1 ? '' : 's'} at a time.`}{' '}
-        Enable voice navigation during the session to say “Next” hands-free.
-      </p>
     </ScreenShell>
   );
 }

@@ -40,8 +40,18 @@ export const APP_DOCS: AppDocEntry[] = [
     content: `# Addiction Challenge\n\nA personal habit-change challenge with 7-, 14-, or 22-day durations. Choose a challenge length, enter a habit or addiction name, and follow a live countdown, progress indicator, and a different supportive message each day. Countdown choices include seconds, minutes, hours, and a days-hours-minutes-seconds display.\n\n## Safety\nSuddenly stopping drugs or medication can be dangerous. Talk with a qualified clinician or someone you trust. This app is not a substitute for medical care.\n\n## Privacy and storage\nThe challenge name, duration, and display preference are stored in this browser's IndexedDB and are not sent to a server. A device backup may include the current challenge settings.\n`,
   },
   { id: 'bmi', title: 'BMI Calculator', path: 'apps/bmi/BMI.md' },
-  { id: 'memory', title: 'Memory Match', path: 'apps/games/MEMORY.md' },
-  { id: 'mathdash', title: 'Math Dash', path: 'apps/games/MATHDASH.md' },
+  {
+    id: 'dualnback',
+    title: 'Dual N-Back',
+    path: 'apps/dualNBack/DUAL-N-BACK.md',
+    content: `# Dual N-Back\n\n## Overview\nWorking-memory brain trainer with configurable N-Back depth (1-Back to 6-Back), streak tracking, sound toggle, modality mode, trial count, and stimulus speed.\n\n## Gameplay\nMatch the active grid position and/or spoken letter to the trial shown N steps earlier. Supports touch controls and keyboard shortcuts (A for Position, L for Sound, Esc/P to pause).\n\n## State\nStreak, best level, preferences, and session history persist locally in IndexedDB under \`settings:dualnback\`.\n`,
+  },
+  {
+    id: 'mathpractice',
+    title: 'Math Practice',
+    path: 'apps/mathPractice/MATH-PRACTICE.md',
+    content: `# Math Practice\n\n## Overview\nConfigurable mental-math trainer covering Addition, Subtraction, Multiplication, Division, Percentages, Powers & Roots, and Algebra. Each operation lets you choose exact operand digit counts and cognitive complexity (Easy, Medium, Hard, Extreme).\n\n## Android-Native Experience\nIncludes a dedicated Material numeric keypad, optional 4-choice mode, instant feedback, mistake review, and local persistence under \`settings:mathpractice\`.\n`,
+  },
   { id: 'read', title: 'Read', path: 'apps/read/READ.md' },
   { id: 'calculator', title: 'Calculator', path: 'apps/calculator/CALCULATOR.md' },
   {

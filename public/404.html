@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redirecting… · Web OS</title>
+    <script>
+      (function () {
+        var loc = window.location;
+        var rawPath = loc.pathname.replace(/\/+$/, '');
+        var segments = rawPath.split('/').filter(Boolean);
+        var last = segments.length > 0 ? segments[segments.length - 1] : '';
+        var parentSegments = segments.slice(0, -1);
+        var basePath = parentSegments.length > 0 ? '/' + parentSegments.join('/') + '/' : '/';
+        var targetHash = loc.hash && loc.hash.length > 1
+          ? loc.hash
+          : (last ? '#/' + encodeURIComponent(last) : '');
+        loc.replace(loc.origin + basePath + loc.search + targetHash);
+      })();
+    </script>
+  </head>
+  <body style="background:#05070d;color:#e5e7eb;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0">
+    <p>Opening Web OS…</p>
+  </body>
+</html>

@@ -14,12 +14,12 @@ interface KeyDef {
 }
 
 const STYLES: Record<KeyKind, string> = {
-  fn: 'bg-white/[0.09] text-teal-300 font-semibold hover:bg-white/[0.14]',
-  op: 'bg-white/[0.13] text-white font-bold hover:bg-white/20',
-  num: 'bg-white/[0.06] text-white font-semibold hover:bg-white/[0.11]',
-  eq: 'bg-gradient-to-br from-teal-400 to-cyan-500 text-slate-950 font-black shadow-lg shadow-teal-500/25',
-  del: 'bg-white/[0.09] text-amber-300 font-semibold hover:bg-white/[0.14]',
-  sci: 'bg-white/[0.04] text-white/70 font-medium text-[13px] hover:bg-white/[0.09]',
+  fn: 'bg-accentsoft text-accent font-semibold hover:brightness-95',
+  op: 'bg-surface3 text-ink font-bold hover:brightness-95',
+  num: 'bg-surface2 border border-hairline text-ink font-semibold hover:bg-surface3',
+  eq: 'bg-accent text-white font-bold shadow-md shadow-accent/25 hover:brightness-110',
+  del: 'bg-amber-500/12 text-amber-500 font-semibold hover:bg-amber-500/20',
+  sci: 'bg-surface2 border border-hairline text-ink2 font-medium text-[13px] hover:bg-surface3 hover:text-ink',
 };
 
 export function CalcKeypad({ calc, scientific }: { calc: CalculatorState; scientific: boolean }) {
@@ -75,7 +75,7 @@ export function CalcKeypad({ calc, scientific }: { calc: CalculatorState; scient
   ];
 
   return (
-    <div className="flex flex-1 flex-col gap-2 px-4 pb-4">
+    <div className="flex flex-1 flex-col gap-2 px-4 pb-2">
       {scientific && (
         <div className="space-y-2">
           {[memRow, sciRow, sciRow2].map((row, ri) => (
@@ -103,11 +103,11 @@ function KeyButton({ def, compact }: { def: KeyDef; compact?: boolean }) {
       type="button"
       aria-label={def.aria ?? def.label}
       onClick={def.action}
-      whileTap={{ scale: 0.93 }}
+      whileTap={{ scale: 0.94 }}
       transition={{ type: 'spring', stiffness: 500, damping: 28 }}
       className={cn(
         'grid place-items-center rounded-2xl transition-colors',
-        compact ? 'h-10 text-[13px]' : 'h-full min-h-[58px] text-[21px]',
+        compact ? 'h-10 text-[13px]' : 'h-full min-h-[56px] text-[21px]',
         STYLES[def.kind],
       )}
     >

@@ -65,14 +65,12 @@ export function QuickShade() {
             onDragEnd={(_, info) => info.offset.y < -80 && setShadeOpen(false)}
             className="glass relative z-10 m-2 mt-3 overflow-hidden rounded-[28px] border border-hairline p-4 shadow-2xl"
           >
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/25" />
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-ink3/30" />
 
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <p className="text-[13px] font-semibold text-ink">Quick settings</p>
-                <p className="text-[11px] text-ink3">
-                  {installed.length} apps installed · Web OS 1.0
-                </p>
+                <p className="text-[11px] text-ink3">{installed.length} apps</p>
               </div>
               {activeApp && (
                 <CustomButton size="sm" variant="tonal" onClick={goBack}>

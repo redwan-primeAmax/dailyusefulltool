@@ -3,31 +3,32 @@
 /* ------------------------------------------------------------------ */
 
 :root {
-  --surface: #070a12;
-  --surface-2: #111826;
-  --surface-3: #1a2334;
-  --ink: #f4f7fb;
-  --ink-2: #9aa8bd;
-  --ink-3: #64748b;
-  --hairline: rgba(255, 255, 255, 0.09);
+  --surface: #0b0e14;
+  --surface-2: #131822;
+  --surface-3: #1c2433;
+  --ink: #f3f6fb;
+  --ink-2: #a5b2c7;
+  --ink-3: #718199;
+  --hairline: rgba(255, 255, 255, 0.08);
   --accent: #0ea5e9;
-  --accent-soft: rgba(14, 165, 233, 0.16);
-  --shadow-card: 0 18px 40px -24px rgba(0, 0, 0, 0.85);
+  --accent-soft: rgba(14, 165, 233, 0.15);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .theme-light {
-  --surface: #f2f4fa;
+  --surface: #f4f6fa;
   --surface-2: #ffffff;
-  --surface-3: #eaeef7;
-  --ink: #0d1526;
-  --ink-2: #4b5a71;
-  --ink-3: #8494ab;
-  --hairline: rgba(13, 21, 38, 0.09);
-  --accent-soft: rgba(14, 165, 233, 0.12);
-  --shadow-card: 0 16px 36px -26px rgba(15, 23, 42, 0.45);
+  --surface-3: #e9eef6;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #64748b;
+  --hairline: rgba(15, 23, 42, 0.09);
+  --accent: #0284c7;
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
-@theme {
+@theme inline {
   --color-surface: var(--surface);
   --color-surface2: var(--surface-2);
   --color-surface3: var(--surface-3);
@@ -37,63 +38,65 @@
   --color-hairline: var(--hairline);
   --color-accent: var(--accent);
   --color-accentsoft: var(--accent-soft);
-  --font-display: "Inter", "SF Pro Display", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "DM Sans", system-ui, -apple-system, sans-serif;
 }
 
 /* ------------------------------------------------------------------ */
 /*  Base                                                               */
 /* ------------------------------------------------------------------ */
 
-* {
-  -webkit-tap-highlight-color: transparent;
-}
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
 
-html,
-body,
-#root {
-  height: 100%;
-}
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
 
-body {
-  margin: 0;
-  font-family: var(--font-display);
-  background: #05070d;
-  color: var(--ink);
-  overscroll-behavior: none;
-  -webkit-font-smoothing: antialiased;
-}
+  body {
+    margin: 0;
+    font-family: var(--font-display);
+    background: #05070d;
+    color: var(--ink);
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+  }
 
-button {
-  font: inherit;
-  color: inherit;
-}
+  button {
+    font: inherit;
+    color: inherit;
+  }
 
-input,
-select,
-textarea {
-  font: inherit;
-}
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
 
-input:not([type="password"]),
-textarea,
-select {
-  -webkit-text-security: none;
-}
+  input:not([type="password"]),
+  textarea,
+  select {
+    -webkit-text-security: none;
+  }
 
-input:-webkit-autofill,
-textarea:-webkit-autofill,
-select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px var(--surface-3) inset;
-  -webkit-text-fill-color: var(--ink);
-  caret-color: var(--ink);
-  transition: background-color 9999s ease-out 0s;
-}
+  input:-webkit-autofill,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--surface-3) inset;
+    -webkit-text-fill-color: var(--ink);
+    caret-color: var(--ink);
+    transition: background-color 9999s ease-out 0s;
+  }
 
-input[type="search"]::-webkit-search-decoration,
-input[type="search"]::-webkit-search-cancel-button,
-input[type="search"]::-webkit-search-results-button,
-input[type="search"]::-webkit-search-results-decoration {
-  display: none;
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-results-button,
+  input[type="search"]::-webkit-search-results-decoration {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------------ */

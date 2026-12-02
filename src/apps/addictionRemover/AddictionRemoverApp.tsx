@@ -38,14 +38,13 @@ export function AddictionRemoverApp() {
   return (
     <ScreenShell
       title="Addiction Challenge"
-      subtitle={tracker.challenge ? 'Your personal challenge' : 'Choose your challenge'}
       icon={<HeartHandshake className="size-[19px]" />}
-      contentClassName="!space-y-0 !px-0 !pt-4"
+      contentClassName="!space-y-0 !px-0 !pt-3.5"
     >
       {!tracker.settingsLoaded ? (
         <div className="px-4 py-16 text-center">
-          <div className="mx-auto size-8 animate-pulse rounded-full bg-emerald-400/20" />
-          <p className="mt-3 text-[12px] text-ink3">Loading your challenge…</p>
+          <div className="mx-auto size-8 animate-pulse rounded-full bg-emerald-500/20" />
+          <p className="mt-3 text-[12px] text-ink3">Loading…</p>
         </div>
       ) : tracker.challenge ? (
         <ChallengeDashboard

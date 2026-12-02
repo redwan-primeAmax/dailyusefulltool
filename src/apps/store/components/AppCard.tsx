@@ -1,97 +1,140 @@
-import { motion } from 'framer-motion';
-import { Check, CloudDownload, Play, Trash2, Star } from 'lucide-react';
+import { Star, Trash2 } from 'lucide-react';
 import { AppIcon } from '../../../components/ui/AppIcon';
-import { CustomButton } from '../../../components/CustomButton';
 import { ProgressBar } from '../../../components/ui/DataViz';
 import type { AppManifest } from '../../../types';
 import { cn } from '../../../utils/cn';
+import { formatRatingLabel } from '../storeModel';
 
 export interface AppCardProps {
   app: AppManifest;
-  index: number;
+  index?: number;
   installed: boolean;
   progress?: number;
   onOpen: () => void;
   onInstall: () => void;
   onLaunch: () => void;
   onUninstall: () => void;
+  /** Optional rank number (1, 2, 3...) for curated chart lists. */
+  rank?: number;
+  /** Show inline uninstall button beside Open (e.g. in search or games list). */
+  showUninstall?: boolean;
 }
 
-export function AppCard({ app, index, installed, progress, onOpen, onInstall, onLaunch, onUninstall }: AppCardProps) {
+/**
+ * Clean native-feeling app list row:
+ * left tap area opens details, right controls install/launch/remove without nested buttons.
+ */
+export function AppCard({
+  app,
+  installed,
+  progress,
+  onOpen,
+  onInstall,
+  onLaunch,
+  onUninstall,
+  rank,
+  showUninstall = false,
+}: AppCardProps) {
   const downloading = progress !== undefined;
-  const Icon = app.icon;
+  const rating = formatRatingLabel(app);
+  const isNew = rating === 'New';
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.04, 0.25), type: 'spring', stiffness: 260, damping: 24 }}
-      onClick={onOpen}
-      className="flex cursor-pointer items-center gap-3.5 rounded-2xl p-2.5 transition-colors hover:bg-emerald-950/30"
-    >
-      <div className="shrink-0">
-        <AppIcon icon={Icon} gradient={app.gradient} size="md" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] font-semibold text-emerald-50">{app.name}</p>
-        <p className="truncate text-[11.5px] text-emerald-300/60">
-          <span className="capitalize">{app.category.toLowerCase()}</span> · {app.developer}
-        </p>
-        <div className="mt-1 flex items-center gap-2.5 text-[11px] font-semibold text-emerald-200/70">
-          {app.reviews === 'New' ? (
-            <span className="font-bold uppercase tracking-wider text-emerald-300">New</span>
-          ) : (
-            <span className="flex items-center gap-0.5">
-              {app.rating}
-              <Star className="size-3 fill-amber-400 text-amber-400" />
-            </span>
-          )}
-          <span>{app.sizeMb} MB</span>
-          <span className="hidden sm:inline">{app.installs}</span>
-        </div>
-        {downloading && (
-          <div className="mt-2 space-y-1">
-            <ProgressBar value={progress ?? 0} height={5} tone="good" />
-            <p className="text-[10.5px] font-semibold text-emerald-400">
-              Installing… {Math.round(progress ?? 0)}%
-            </p>
-          </div>
-        )}
-      </div>
-      <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-        {installed ? (
-          <div className="flex flex-col items-center gap-1">
-            <CustomButton size="sm" variant="success" onClick={onLaunch} leadingIcon={<Play className="size-3.5" />}>
-              Open
-            </CustomButton>
-            <button
-              type="button"
-              onClick={onUninstall}
-              className="flex items-center gap-1 text-[10.5px] font-semibold text-emerald-300/50 hover:text-red-400"
-            >
-              <Trash2 className="size-3" /> Uninstall
-            </button>
-          </div>
-        ) : (
-          <CustomButton
-            size="sm"
-            onClick={onInstall}
-            loading={downloading}
-            leadingIcon={downloading ? undefined : <CloudDownload className="size-3.5" />}
-            className={cn(
-              '!rounded-full !bg-gradient-to-r !from-emerald-400 !to-teal-500 !text-emerald-950 !font-extrabold !px-3',
-              'shadow-md shadow-emerald-500/20',
-            )}
-          >
-            {downloading ? `${Math.round(progress ?? 0)}%` : 'Install'}
-          </CustomButton>
-        )}
-      </div>
-      {installed && !downloading && (
-        <span className="sr-only">
-          <Check className="size-3" /> installed
+    <article className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface2/60">
+      {rank !== undefined && (
+        <span className="w-5 shrink-0 text-center text-[13px] font-semibold text-ink3 tabular-nums">
+          {rank}
         </span>
       )}
-    </motion.article>
+
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`View ${app.name} details`}
+        className="flex min-w-0 flex-1 items-center gap-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-xl"
+      >
+        <div className="shrink-0">
+          <AppIcon icon={app.icon} gradient={app.gradient} size="md" />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[14.5px] font-semibold leading-snug text-ink">
+            {app.name}
+          </p>
+          <p className="mt-0.5 truncate text-[12px] text-ink2">
+            {app.subcategory}
+            <span aria-hidden="true"> · </span>
+            {app.developer}
+          </p>
+
+          {downloading ? (
+            <div className="mt-2 max-w-[160px] space-y-1">
+              <ProgressBar value={progress} height={4} tone="good" />
+              <p className="text-[11px] font-medium text-accent tabular-nums">
+                Installing {Math.round(progress)}%
+              </p>
+            </div>
+          ) : (
+            <div className="mt-1 flex items-center gap-1.5 text-[11.5px] font-medium text-ink3 tabular-nums">
+              {isNew ? (
+                <span className="font-semibold text-accent">New</span>
+              ) : (
+                <span className="inline-flex items-center gap-0.5 text-ink2">
+                  {rating}
+                  <Star className="size-2.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                </span>
+              )}
+              <span aria-hidden="true">·</span>
+              <span>{app.sizeMb} MB</span>
+              {app.installs !== '—' && (
+                <>
+                  <span aria-hidden="true" className="hidden sm:inline">·</span>
+                  <span className="hidden sm:inline">{app.installs}</span>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      </button>
+
+      <div className="flex shrink-0 items-center gap-1.5">
+        {installed ? (
+          <>
+            <button
+              type="button"
+              onClick={onLaunch}
+              aria-label={`Open ${app.name}`}
+              className="tap inline-flex min-h-[36px] min-w-[72px] items-center justify-center rounded-xl bg-accentsoft px-3.5 text-[12.5px] font-semibold text-accent transition-colors hover:bg-accent/20 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Open
+            </button>
+            {showUninstall && !app.core && (
+              <button
+                type="button"
+                onClick={onUninstall}
+                aria-label={`Uninstall ${app.name}`}
+                className="tap grid size-9 shrink-0 place-items-center rounded-xl text-ink3 transition-colors hover:bg-red-500/12 hover:text-red-400 focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <Trash2 className="size-4" aria-hidden="true" />
+              </button>
+            )}
+          </>
+        ) : (
+          <button
+            type="button"
+            disabled={downloading}
+            onClick={onInstall}
+            aria-label={downloading ? `Installing ${app.name} ${Math.round(progress)}%` : `Install ${app.name}`}
+            className={cn(
+              'tap inline-flex min-h-[36px] min-w-[76px] items-center justify-center rounded-xl px-3.5 text-[12.5px] font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+              'bg-accent text-white hover:brightness-110',
+              downloading && 'cursor-wait opacity-70',
+            )}
+          >
+            {downloading ? `${Math.round(progress)}%` : 'Install'}
+          </button>
+        )}
+      </div>
+    </article>
   );
 }

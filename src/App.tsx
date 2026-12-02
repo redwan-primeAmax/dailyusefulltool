@@ -11,7 +11,11 @@ import { ToastStack } from './components/ui/ToastStack';
 import { getAppManifest, STORED_APPS } from './apps/registry';
 import { useClock, useResponsive } from './hooks/useResponsive';
 import { cn } from './utils/cn';
+import { parseAppHash } from './utils/appRouting';
 import type { OSRoute } from './types';
+
+const INITIAL_IS_DEEP_LINK =
+  typeof window !== 'undefined' && parseAppHash(window.location.hash).status === 'app';
 
 export default function App() {
   return (
@@ -58,15 +62,19 @@ function AppScreen({ route }: { route: OSRoute }) {
 /* ------------------------------------------------------------------ */
 
 function Device() {
-  const { ready, device, route, setShadeOpen } = useOS();
+  const { ready, booted, device, route, setShadeOpen } = useOS();
   const { frame } = useResponsive();
   const now = useClock(5000);
   const [booting, setBooting] = useState(true);
 
   useEffect(() => {
+    if (INITIAL_IS_DEEP_LINK) {
+      if (booted) setBooting(false);
+      return;
+    }
     const timer = window.setTimeout(() => setBooting(false), 650);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [booted]);
 
   const spring = device.animations
     ? { type: 'spring' as const, stiffness: 300, damping: 30 }
@@ -169,44 +177,19 @@ function Device() {
         <div className="pointer-events-none absolute inset-0 [background:radial-gradient(70%_55%_at_25%_20%,rgba(99,102,241,0.18),transparent_55%),radial-gradient(55%_45%_at_80%_75%,rgba(236,72,153,0.14),transparent_60%)]" />
 
         {/* Sidebar info panel */}
-        <aside className="mr-12 hidden max-w-[280px] lg:block">
-          <div className="mb-6 flex items-center gap-3">
+        <aside className="mr-12 hidden max-w-[240px] lg:block">
+          <div className="mb-5 flex items-center gap-3">
             <div className="grid size-10 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg">
               <span className="text-[11px] font-black text-white">WOS</span>
             </div>
             <div>
-              <h1 className="text-[18px] font-bold text-white leading-tight">Web OS</h1>
-              <p className="text-[11px] text-white/45">v2.0 · {STORED_APPS.length} apps available</p>
+              <h1 className="text-[18px] font-bold leading-tight text-white">Web OS</h1>
+              <p className="text-[11px] text-white/45">{STORED_APPS.length} apps</p>
             </div>
           </div>
 
-          <p className="text-[13px] leading-relaxed text-white/55 mb-5">
-            An online Android-inspired workspace that fetches app files from the network, with a Play Store,
-            practical mini-apps, and local IndexedDB storage for your data.
-          </p>
-
-          <div className="space-y-2.5 mb-6">
-            {[
-              { emoji: '🏪', text: 'Play Store — install / uninstall apps' },
-              { emoji: '📚', text: 'Exam, Water & Expense trackers' },
-              { emoji: '🧮', text: 'Calculator, To-Do & Habit Tracker' },
-              { emoji: '🍅', text: 'Pomodoro focus timer & guided breathing' },
-              { emoji: '🌤️', text: 'Weather, BMI & reading tools' },
-              { emoji: '🤝', text: 'Addiction Challenge — countdown and daily guidance' },
-              { emoji: '📝', text: 'PDF to Images, Word Counter & ZIP Processor' },
-              { emoji: '💾', text: 'Full data backup & restore' },
-            ].map(({ emoji, text }) => (
-              <div key={text} className="flex items-start gap-2.5 text-[12.5px] text-white/60">
-                <span className="shrink-0 text-[14px]">{emoji}</span>
-                <span>{text}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="rounded-2xl border border-white/8 bg-white/4 p-3.5 text-[11px] text-white/35 leading-relaxed">
-            <p className="font-semibold text-white/50 mb-1">Shortcuts</p>
-            <p><kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono">Esc</kbd> — go back</p>
-            <p className="mt-1">Swipe right from left edge to navigate back</p>
+          <div className="rounded-2xl border border-white/8 bg-white/4 p-3.5 text-[11px] leading-relaxed text-white/45">
+            <p><kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-white/70">Esc</kbd> Back</p>
           </div>
         </aside>
 

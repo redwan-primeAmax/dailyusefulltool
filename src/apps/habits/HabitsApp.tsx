@@ -100,18 +100,13 @@ export function HabitsApp() {
   return (
     <ScreenShell
       title="Habit Tracker"
-      subtitle={`${todayDone}/${dueToday.length} due today`}
+      subtitle={`${todayDone}/${dueToday.length} today`}
       icon={<Flame className="size-4" />}
-      contentClassName="!space-y-5"
+      contentClassName="!space-y-4 !pb-24"
       onOpenSettings={() => openScreen('habits', 'settings')}
     >
       {/* Today summary */}
-      <div className="card relative flex items-center gap-4 overflow-hidden p-4">
-        <motion.div
-          className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-orange-500/10 blur-2xl"
-          animate={{ opacity: [0.4, 0.8, 0.4] }}
-          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-        />
+      <div className="card flex items-center gap-4 p-4">
         <div className="relative size-16 shrink-0">
           <svg className="size-16 -rotate-90" viewBox="0 0 64 64">
             <circle cx="32" cy="32" r="26" fill="none" strokeWidth="6" className="stroke-surface3" />
@@ -204,12 +199,8 @@ export function HabitsApp() {
 
       {/* Empty state */}
       {habits.length === 0 && (
-        <div className="py-16 text-center">
-          <p className="mb-2 text-[40px]">🎯</p>
-          <p className="text-[15px] font-semibold text-ink">No active habits</p>
-          <p className="mt-1 text-[12px] text-ink3">
-            Tap + to create one{archived.length > 0 ? ' or restore from the archive' : ''}
-          </p>
+        <div className="py-12 text-center">
+          <p className="text-[14px] font-semibold text-ink">No habits yet</p>
         </div>
       )}
 
@@ -270,28 +261,24 @@ export function HabitsApp() {
 
       {/* Chooser sheet */}
       <Modal open={sheet === 'chooser'} onClose={() => setSheet(null)} sheet
-        title="Add a habit" description="Start fresh or bring back something you paused.">
+        title="Add habit">
         <div className="space-y-2.5">
           <button type="button" onClick={() => setSheet('new')}
             className="tap flex w-full items-center gap-3 rounded-2xl border border-hairline bg-surface3/40 p-4 text-left">
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-orange-500/15 text-orange-400">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-orange-500/15 text-orange-500">
               <Sparkles className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[14px] font-bold text-ink">New habit</span>
-              <span className="block text-[11.5px] text-ink3">Pick an icon, colour and schedule</span>
             </span>
           </button>
           <button type="button" onClick={() => setSheet('archive')} disabled={archived.length === 0}
             className="tap flex w-full items-center gap-3 rounded-2xl border border-hairline bg-surface3/40 p-4 text-left disabled:opacity-40">
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-500/15 text-sky-400">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-500/15 text-sky-500">
               <ArchiveRestore className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-bold text-ink">Archived habit</span>
-              <span className="block text-[11.5px] text-ink3">
-                {archived.length > 0 ? `${archived.length} available to restore` : 'Nothing archived yet'}
-              </span>
+              <span className="block text-[14px] font-bold text-ink">Archived ({archived.length})</span>
             </span>
           </button>
         </div>
@@ -299,7 +286,7 @@ export function HabitsApp() {
 
       {/* Archive picker */}
       <Modal open={sheet === 'archive'} onClose={() => setSheet(null)} sheet
-        title="Archived habits" description="Restoring keeps every past completion.">
+        title="Archived habits">
         <div className="max-h-72 space-y-2 overflow-y-auto no-scrollbar">
           <AnimatePresence initial={false}>
             {archived.length === 0 ? (

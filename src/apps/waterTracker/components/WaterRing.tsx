@@ -25,10 +25,10 @@ export function WaterRing({ todayMl, settings, unit }: WaterRingProps) {
         to={done ? '#34d399' : '#0ea5e9'}
         gradientId="water-ring"
         celebrate={done}
-        trackClassName="stroke-white/8"
+        trackClassName="stroke-surface3"
       >
         <div className="flex flex-col items-center">
-          <Droplets className="mb-1 size-5 text-sky-300" />
+          <Droplets className="mb-1 size-5 text-sky-500" />
           <span className="text-[34px] font-bold leading-none tracking-tight text-ink tabular-nums">
             {formatVolume(todayMl, unit)}
           </span>
@@ -37,7 +37,7 @@ export function WaterRing({ todayMl, settings, unit }: WaterRingProps) {
           </span>
           <span
             className={`mt-2 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-              done ? 'bg-emerald-500/15 text-emerald-300' : 'bg-accentsoft text-accent'
+              done ? 'bg-emerald-500/15 text-emerald-500' : 'bg-accentsoft text-accent'
             }`}
           >
             {pct}%
@@ -45,10 +45,10 @@ export function WaterRing({ todayMl, settings, unit }: WaterRingProps) {
         </div>
       </CircularProgress>
       <p className="flex items-center gap-1.5 text-[13px] font-medium text-ink2">
-        <Waves className="size-4 text-sky-300" />
+        <Waves className="size-4 text-sky-500" />
         {done
-          ? `Goal reached — ${formatVolume(todayMl - settings.dailyTargetMl, unit)} over target`
-          : `${formatVolume(remaining, unit)} left today`}
+          ? `Goal reached (+${formatVolume(todayMl - settings.dailyTargetMl, unit)})`
+          : `${formatVolume(remaining, unit)} left`}
       </p>
     </div>
   );

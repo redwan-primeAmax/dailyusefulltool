@@ -1,7 +1,7 @@
 /*
- * Network-only service worker.
- * It purges legacy offline caches on activation and never reads or writes CacheStorage.
- * Every GET request is sent to the network without consulting the browser HTTP cache.
+ * Network-only service worker optimized for GitHub Pages static deployments.
+ * It purges legacy offline caches on activation and fetches same-origin GET
+ * requests fresh from the network while leaving cross-origin requests untouched.
  */
 
 self.addEventListener('install', (event) => {
@@ -18,5 +18,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.cache === 'only-if-cached' && event.request.mode !== 'same-origin') return;
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== self.location.origin) return;
   event.respondWith(fetch(event.request, { cache: 'no-store' }));
 });

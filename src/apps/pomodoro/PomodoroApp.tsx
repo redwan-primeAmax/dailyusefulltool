@@ -107,9 +107,9 @@ export function PomodoroApp() {
   return (
     <ScreenShell
       title="Pomodoro"
-      subtitle={`${sessions} sessions · ${Math.round(totalFocus / 60)}m focused`}
+      subtitle={sessions > 0 ? `${sessions} · ${Math.round(totalFocus / 60)}m` : undefined}
       icon={<Timer className="size-[19px]" />}
-      contentClassName="!space-y-5 items-center"
+      contentClassName="!space-y-4 items-center"
       onOpenSettings={() => openScreen('pomodoro', 'settings')}
     >
       {/* Mode tabs */}
@@ -123,10 +123,10 @@ export function PomodoroApp() {
       </div>
 
       {/* Ring */}
-      <div className="flex flex-col items-center gap-6 py-4">
-        <CircularProgress value={progress} size={220} thickness={16}
+      <div className="flex flex-col items-center gap-5 py-3">
+        <CircularProgress value={progress} size={216} thickness={16}
           from={cfg.color} to={cfg.color + 'aa'} gradientId={`pomo-${mode}`}
-          celebrate={timeLeft === 0} trackClassName="stroke-white/8">
+          celebrate={timeLeft === 0} trackClassName="stroke-surface3">
           <div className="flex flex-col items-center gap-1">
             <Icon className="size-6" style={{ color: cfg.color }} />
             <span className="text-[42px] font-light tabular-nums text-ink leading-none">{formatDuration(timeLeft)}</span>

@@ -1,6 +1,6 @@
 import { lazy, type ComponentType } from 'react';
 import {
-  Activity, BookOpen, BookOpenCheck, CheckSquare, CloudSun, Droplets, Flame, Gamepad2,
+  Activity, BookOpen, BookOpenCheck, Brain, CheckSquare, CloudSun, Droplets, Flame,
   GraduationCap, HeartHandshake, Package, Sigma, Store, Timer, Wallet, Wind, FileArchive, FileText, FileImage, Volume2, Code2,
 } from 'lucide-react';
 import type { AppManifest } from '../types';
@@ -27,10 +27,8 @@ const HabitsApp = lazyScreen(() => import('./habits/HabitsApp').then(({ HabitsAp
 const HabitsSettings = lazyScreen(() => import('./habits/HabitsSettings').then(({ HabitsSettings }) => ({ default: HabitsSettings })));
 const PomodoroApp = lazyScreen(() => import('./pomodoro/PomodoroApp').then(({ PomodoroApp }) => ({ default: PomodoroApp })));
 const PomodoroSettings = lazyScreen(() => import('./pomodoro/PomodoroSettings').then(({ PomodoroSettings }) => ({ default: PomodoroSettings })));
-const MemoryGame = lazyScreen(() => import('./games').then(({ MemoryGame }) => ({ default: MemoryGame })));
-const MemorySettings = lazyScreen(() => import('./games').then(({ MemorySettings }) => ({ default: MemorySettings })));
-const MathDash = lazyScreen(() => import('./games').then(({ MathDash }) => ({ default: MathDash })));
-const MathSettings = lazyScreen(() => import('./games').then(({ MathSettings }) => ({ default: MathSettings })));
+const DualNBackApp = lazyScreen(() => import('./dualNBack/DualNBackApp').then(({ DualNBackApp }) => ({ default: DualNBackApp })));
+const MathPracticeApp = lazyScreen(() => import('./mathPractice/MathPracticeApp').then(({ MathPracticeApp }) => ({ default: MathPracticeApp })));
 const BmiApp = lazyScreen(() => import('./bmi/BmiApp').then(({ BmiApp }) => ({ default: BmiApp })));
 const TodoApp = lazyScreen(() => import('./todo/TodoApp').then(({ TodoApp }) => ({ default: TodoApp })));
 const WeatherApp = lazyScreen(() => import('./weather/WeatherApp').then(({ WeatherApp }) => ({ default: WeatherApp })));
@@ -95,22 +93,22 @@ export const APP_CATALOG: AppManifest[] = [
   },
   /* ───── REAL GAMES ───── */
   {
-    id: 'memory', name: 'Memory Match', shortName: 'Memory', developer: 'Arcade Bay',
-    category: 'Games', subcategory: 'Puzzle', kind: 'game', version: '1.0.0', sizeMb: 5,
-    rating: 4.8, reviews: '32K', installs: '2M+', updatedAt: 20,
-    description: 'Flip emoji cards and clear the board in as few moves as you can. 3D flip animation and best-score tracking.',
-    highlights: ['3D card flips', 'Adjustable 4–12 pairs', 'Best score'],
-    accent: '#14b8a6', gradient: 'from-teal-400 to-cyan-600', icon: Gamepad2, core: false,
-    screens: [{ id: 'main', component: MemoryGame }, { id: 'settings', component: MemorySettings }],
+    id: 'dualnback', name: 'Dual N-Back', shortName: 'N-Back', developer: 'Web OS Labs',
+    category: 'Games', subcategory: 'Brain Training', kind: 'game', version: '1.0.0', sizeMb: 6,
+    rating: 4.9, reviews: 'New', installs: '—', updatedAt: 33,
+    description: 'Working memory brain trainer with a streak-first start screen, 1–6 steps-back selection, sound toggle, and dual position + letter matching.',
+    highlights: ['Daily streak & 1–6 N-Back setup', 'Sound toggle with silent visual cues', 'Dual, Position, or Sound modes'],
+    accent: '#6366f1', gradient: 'from-indigo-500 to-violet-600', icon: Brain, core: false,
+    screens: [{ id: 'main', component: DualNBackApp }],
   },
   {
-    id: 'mathdash', name: 'Math Dash', shortName: 'Math', developer: 'Arcade Bay',
-    category: 'Games', subcategory: 'Puzzle', kind: 'game', version: '1.0.0', sizeMb: 4,
-    rating: 4.7, reviews: '21K', installs: '1M+', updatedAt: 20,
-    description: 'Rapid-fire arithmetic against the clock with streak bonuses and two difficulty tiers.',
-    highlights: ['Timed rounds', 'Streak bonuses', 'Easy / Hard modes'],
+    id: 'mathpractice', name: 'Math Practice', shortName: 'Math', developer: 'Web OS Labs',
+    category: 'Games', subcategory: 'Brain Training', kind: 'game', version: '1.0.0', sizeMb: 7,
+    rating: 4.9, reviews: 'New', installs: '—', updatedAt: 34,
+    description: 'Android-native math trainer for every operation with per-operation digit pickers and Easy, Medium, Hard & Extreme number complexity.',
+    highlights: ['7 operations with custom digit counts', 'Easy to Extreme carry/borrow complexity', 'Android numeric keypad & mistake review'],
     accent: '#f59e0b', gradient: 'from-amber-400 to-orange-600', icon: Sigma, core: false,
-    screens: [{ id: 'main', component: MathDash }, { id: 'settings', component: MathSettings }],
+    screens: [{ id: 'main', component: MathPracticeApp }],
   },
 
   /* ───── APPS ───── */

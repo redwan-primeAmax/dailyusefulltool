@@ -28,8 +28,8 @@ export function NavBar({ overlay }: { overlay?: boolean }) {
   return (
     <nav
       className={cn(
-        'relative z-40 flex h-[58px] w-full shrink-0 items-center justify-between gap-3 px-4 pb-1.5',
-        overlay ? 'text-white' : 'text-ink2',
+        'relative z-40 flex h-[56px] w-full shrink-0 items-center justify-between gap-3 px-4',
+        overlay ? 'text-white' : 'border-t border-hairline bg-surface text-ink2',
       )}
     >
       <div className="flex items-center gap-2">
@@ -37,7 +37,10 @@ export function NavBar({ overlay }: { overlay?: boolean }) {
           type="button"
           aria-label="Home"
           onClick={goHome}
-          className="tap grid size-11 place-items-center rounded-full hover:bg-white/10 hover:text-ink"
+          className={cn(
+            'tap grid size-10 place-items-center rounded-full',
+            overlay ? 'hover:bg-white/10' : 'hover:bg-surface3 hover:text-ink',
+          )}
         >
           <HomeIcon className="size-[17px]" />
         </button>
@@ -53,8 +56,12 @@ export function NavBar({ overlay }: { overlay?: boolean }) {
         title={immersive ? 'Exit fullscreen' : 'Fullscreen'}
         onClick={toggleFullscreen}
         className={cn(
-          'tap grid size-11 place-items-center rounded-full hover:bg-white/10',
-          immersive ? 'bg-emerald-500/20 text-emerald-400' : 'hover:text-ink',
+          'tap grid size-10 place-items-center rounded-full',
+          immersive
+            ? 'bg-emerald-500/20 text-emerald-500'
+            : overlay
+              ? 'hover:bg-white/10'
+              : 'hover:bg-surface3 hover:text-ink',
         )}
       >
         {immersive ? <Minimize2 className="size-[17px]" /> : <Maximize2 className="size-[17px]" />}

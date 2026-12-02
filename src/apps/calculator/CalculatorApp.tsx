@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { History, Settings, Sigma, Trash2 } from 'lucide-react';
 import { useOS } from '../../context/OSContext';
+import { useResponsive } from '../../hooks/useResponsive';
 import { useCalculator } from './useCalculator';
 import { CalcDisplay } from './components/CalcDisplay';
 import { CalcKeypad } from './components/CalcKeypad';
@@ -9,11 +10,12 @@ import { relativeTime } from '../../utils/date';
 import { cn } from '../../utils/cn';
 
 /**
- * Calculator shell — chrome-free, native-feeling surface.
+ * Calculator shell — native-feeling surface.
  * All arithmetic lives in `calculation.ts`; all state in `useCalculator.ts`.
  */
 export function CalculatorApp() {
   const { openScreen } = useOS();
+  const { frame } = useResponsive();
   const calc = useCalculator();
   const [showHistory, setShowHistory] = useState(false);
   const [scientific, setScientific] = useState(false);
@@ -38,23 +40,9 @@ export function CalculatorApp() {
   }, [calc]);
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-[#0a0d14] pb-16">
-      {/* Ambient background */}
-      <div className="pointer-events-none absolute inset-0">
-        <motion.div
-          className="absolute -left-20 -top-16 size-64 rounded-full bg-teal-500/10 blur-3xl"
-          animate={{ opacity: [0.35, 0.6, 0.35], scale: [1, 1.08, 1] }}
-          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          className="absolute -bottom-24 -right-16 size-72 rounded-full bg-cyan-500/8 blur-3xl"
-          animate={{ opacity: [0.25, 0.5, 0.25], scale: [1.05, 1, 1.05] }}
-          transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      </div>
-
-      {/* Floating controls */}
-      <div className="relative z-10 flex items-center justify-end gap-1.5 px-4 pt-4">
+    <div className="relative flex h-full flex-col overflow-hidden bg-surface pb-3 text-ink">
+      {/* Top controls */}
+      <div className={cn('relative z-10 flex items-center justify-end gap-1.5 px-4', frame ? 'pt-11' : 'pt-3.5')}>
         <IconChip
           active={scientific}
           label="Scientific mode"
@@ -87,39 +75,39 @@ export function CalculatorApp() {
           {showHistory && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 168, opacity: 1 }}
+              animate={{ height: 164, opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 32 }}
-              className="overflow-hidden border-y border-white/8 bg-white/[0.03]"
+              className="overflow-hidden border-y border-hairline bg-surface2"
             >
               <div className="flex items-center justify-between px-4 pt-2.5">
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/40">
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink3">
                   History
                 </p>
                 {calc.history.length > 0 && (
                   <button
                     type="button"
                     onClick={calc.clearHistory}
-                    className="flex items-center gap-1 text-[10.5px] font-bold text-red-400/70 hover:text-red-400"
+                    className="flex items-center gap-1 text-[11px] font-bold text-red-500"
                   >
                     <Trash2 className="size-3" /> Clear
                   </button>
                 )}
               </div>
-              <div className="no-scrollbar h-[132px] space-y-0.5 overflow-y-auto px-4 py-2">
+              <div className="no-scrollbar h-[128px] space-y-0.5 overflow-y-auto px-4 py-2">
                 {calc.history.length === 0 ? (
-                  <p className="py-6 text-center text-[12px] text-white/25">No calculations yet</p>
+                  <p className="py-6 text-center text-[12px] text-ink3">Empty</p>
                 ) : (
                   calc.history.map((h) => (
                     <button
                       key={h.id}
                       type="button"
                       onClick={() => calc.recallHistory(h)}
-                      className="flex w-full items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-white/5"
+                      className="flex w-full items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-surface3"
                     >
-                      <span className="min-w-0 flex-1 truncate text-[12px] text-white/45">{h.expression}</span>
-                      <span className="shrink-0 text-[13px] font-bold text-white tabular-nums">{h.result}</span>
-                      <span className="shrink-0 text-[9.5px] text-white/25">{relativeTime(h.ts)}</span>
+                      <span className="min-w-0 flex-1 truncate text-[12px] text-ink2">{h.expression}</span>
+                      <span className="shrink-0 text-[13px] font-bold text-ink tabular-nums">{h.result}</span>
+                      <span className="shrink-0 text-[10px] text-ink3">{relativeTime(h.ts)}</span>
                     </button>
                   ))
                 )}
@@ -144,8 +132,8 @@ function IconChip({
       title={label}
       onClick={onClick}
       className={cn(
-        'tap grid size-9 place-items-center rounded-full transition-colors',
-        active ? 'bg-teal-400/20 text-teal-300' : 'bg-white/6 text-white/45 hover:text-white/80',
+        'tap grid size-9 place-items-center rounded-xl transition-colors',
+        active ? 'bg-accentsoft text-accent' : 'bg-surface2 text-ink2 hover:bg-surface3 hover:text-ink',
       )}
     >
       {children}
