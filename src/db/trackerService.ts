@@ -60,6 +60,7 @@ export const SETTINGS_KEYS = {
   read: 'settings:read',
   dualnback: 'settings:dualnback',
   mathpractice: 'settings:mathpractice',
+  brainpower: 'settings:brainpower',
   breathe: 'settings:breathe',
   reader: 'settings:reader',
   addiction: 'settings:addiction',

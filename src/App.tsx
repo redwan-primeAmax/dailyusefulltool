@@ -8,6 +8,7 @@ import { NavBar } from './components/ui/NavBar';
 import { StatusBar } from './components/ui/StatusBar';
 import { QuickShade } from './components/ui/QuickShade';
 import { ToastStack } from './components/ui/ToastStack';
+import { BrandLogo } from './components/ui/BrandLogo';
 import { getAppManifest, STORED_APPS } from './apps/registry';
 import { useClock, useResponsive } from './hooks/useResponsive';
 import { cn } from './utils/cn';
@@ -147,14 +148,12 @@ function Device() {
             className="absolute inset-0 z-[100] flex flex-col items-center justify-center gap-7 bg-[#05070d]"
           >
             <div className="relative grid size-24 place-items-center">
-              <span className="absolute inset-0 animate-pulse-ring rounded-full bg-emerald-500/35" />
-              <span className="grid size-20 place-items-center rounded-[28px] bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-500 shadow-2xl shadow-emerald-500/40">
-                <span className="text-[22px] font-black tracking-tight text-white">WOS</span>
-              </span>
+              <span className="absolute inset-0 animate-pulse-ring rounded-full bg-cyan-500/35" />
+              <BrandLogo size="lg" className="shadow-2xl shadow-cyan-500/35" />
             </div>
             <div className="w-44 overflow-hidden rounded-full bg-white/8">
               <motion.div
-                className="h-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400"
+                className="h-1.5 rounded-full bg-gradient-to-r from-sky-400 to-teal-400"
                 initial={{ width: '0%' }}
                 animate={{ width: '100%' }}
                 transition={{ duration: 0.55, ease: 'easeInOut' }}
@@ -179,9 +178,7 @@ function Device() {
         {/* Sidebar info panel */}
         <aside className="mr-12 hidden max-w-[240px] lg:block">
           <div className="mb-5 flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg">
-              <span className="text-[11px] font-black text-white">WOS</span>
-            </div>
+            <BrandLogo size="md" className="shadow-lg shadow-cyan-500/20" />
             <div>
               <h1 className="text-[18px] font-bold leading-tight text-white">Web OS</h1>
               <p className="text-[11px] text-white/45">{STORED_APPS.length} apps</p>

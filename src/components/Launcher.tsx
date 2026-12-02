@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import { AppIcon } from './ui/AppIcon';
+import { BrandLogo } from './ui/BrandLogo';
 import { useOS } from '../context/OSContext';
 import { APP_CATALOG } from '../apps/registry';
 import { useClock, useResponsive } from '../hooks/useResponsive';
@@ -33,13 +34,16 @@ export function Launcher() {
   return (
     <div className="relative flex h-full min-h-0 flex-col select-none">
       {/* Clock header */}
-      <section className={cn('px-5 pb-4', frame ? 'pt-12' : 'pt-7')}>
-        <h1 className="text-[36px] font-light leading-none tracking-tight text-white tabular-nums">
-          {formatClock(now, device.clock24h)}
-        </h1>
-        <p className="mt-1.5 text-[13px] font-medium text-white/60">
-          {now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}
-        </p>
+      <section className={cn('flex items-start justify-between gap-3 px-5 pb-4', frame ? 'pt-12' : 'pt-7')}>
+        <div>
+          <h1 className="text-[36px] font-light leading-none tracking-tight text-white tabular-nums">
+            {formatClock(now, device.clock24h)}
+          </h1>
+          <p className="mt-1.5 text-[13px] font-medium text-white/60">
+            {now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}
+          </p>
+        </div>
+        <BrandLogo size="sm" className="mt-0.5 shadow-lg shadow-cyan-500/20" />
       </section>
 
       {/* Search */}

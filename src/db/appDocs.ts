@@ -52,6 +52,12 @@ export const APP_DOCS: AppDocEntry[] = [
     path: 'apps/mathPractice/MATH-PRACTICE.md',
     content: `# Math Practice\n\n## Overview\nConfigurable mental-math trainer covering Addition, Subtraction, Multiplication, Division, Percentages, Powers & Roots, and Algebra. Each operation lets you choose exact operand digit counts and cognitive complexity (Easy, Medium, Hard, Extreme).\n\n## Android-Native Experience\nIncludes a dedicated Material numeric keypad, optional 4-choice mode, instant feedback, mistake review, and local persistence under \`settings:mathpractice\`.\n`,
   },
+  {
+    id: 'brainpower',
+    title: 'Brain Power',
+    path: 'apps/brainPower/BRAIN-POWER.md',
+    content: `# Brain Power\n\n## Overview\n8-dimension bilingual (English & Bengali) cognitive assessment evaluating Working Memory, Stroop Focus, Visual Pattern Matrix, Go/No-Go Reaction Speed, Logical Sequence Reasoning, Task Switching Flexibility, Dual-Sequence Trail Search, and Rapid Mental Fluency.\n\n## Custom Zero-Library SVG Analytics\nEvery test finishes with custom in-house SVG charts (Trial Performance Curve, Sub-Skill Split Bars) alongside an interactive 8-Axis Radar, Speed-vs-Precision Quadrant Plot, and Historical Trend Chart persisted under \`settings:brainpower\`.\n`,
+  },
   { id: 'read', title: 'Read', path: 'apps/read/READ.md' },
   { id: 'calculator', title: 'Calculator', path: 'apps/calculator/CALCULATOR.md' },
   {

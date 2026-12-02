@@ -23,6 +23,7 @@ export type AppId =
   | 'read'
   | 'dualnback'
   | 'mathpractice'
+  | 'brainpower'
   | 'reader'
   | 'triver'
   | 'zipprocessor'

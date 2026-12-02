@@ -1,7 +1,7 @@
 import { lazy, type ComponentType } from 'react';
 import {
   Activity, BookOpen, BookOpenCheck, Brain, CheckSquare, CloudSun, Droplets, Flame,
-  GraduationCap, HeartHandshake, Package, Sigma, Store, Timer, Wallet, Wind, FileArchive, FileText, FileImage, Volume2, Code2,
+  Gauge, GraduationCap, HeartHandshake, Package, Sigma, Store, Timer, Wallet, Wind, FileArchive, FileText, FileImage, Volume2, Code2,
 } from 'lucide-react';
 import type { AppManifest } from '../types';
 import { AppAboutSettings } from '../components/ui/AppAboutSettings';
@@ -29,6 +29,7 @@ const PomodoroApp = lazyScreen(() => import('./pomodoro/PomodoroApp').then(({ Po
 const PomodoroSettings = lazyScreen(() => import('./pomodoro/PomodoroSettings').then(({ PomodoroSettings }) => ({ default: PomodoroSettings })));
 const DualNBackApp = lazyScreen(() => import('./dualNBack/DualNBackApp').then(({ DualNBackApp }) => ({ default: DualNBackApp })));
 const MathPracticeApp = lazyScreen(() => import('./mathPractice/MathPracticeApp').then(({ MathPracticeApp }) => ({ default: MathPracticeApp })));
+const BrainPowerApp = lazyScreen(() => import('./brainPower/BrainPowerApp').then(({ BrainPowerApp }) => ({ default: BrainPowerApp })));
 const BmiApp = lazyScreen(() => import('./bmi/BmiApp').then(({ BmiApp }) => ({ default: BmiApp })));
 const TodoApp = lazyScreen(() => import('./todo/TodoApp').then(({ TodoApp }) => ({ default: TodoApp })));
 const WeatherApp = lazyScreen(() => import('./weather/WeatherApp').then(({ WeatherApp }) => ({ default: WeatherApp })));
@@ -109,6 +110,15 @@ export const APP_CATALOG: AppManifest[] = [
     highlights: ['7 operations with custom digit counts', 'Easy to Extreme carry/borrow complexity', 'Android numeric keypad & mistake review'],
     accent: '#f59e0b', gradient: 'from-amber-400 to-orange-600', icon: Sigma, core: false,
     screens: [{ id: 'main', component: MathPracticeApp }],
+  },
+  {
+    id: 'brainpower', name: 'Brain Power', shortName: 'Brain', developer: 'Web OS Labs',
+    category: 'Games', subcategory: 'Brain Training', kind: 'game', version: '1.0.0', sizeMb: 8,
+    rating: 4.9, reviews: 'New', installs: '—', updatedAt: 35,
+    description: '8-dimension cognitive assessment measuring working memory, focus, visual recall, reflex speed, logic, flexibility, visual scanning, and mental fluency with custom SVG analytics.',
+    highlights: ['8 scientific brain tests & Full Checkup', 'Zero-library custom SVG graphs after every test', 'Switchable English & Bengali interface'],
+    accent: '#0ea5e9', gradient: 'from-sky-500 to-indigo-600', icon: Gauge, core: false,
+    screens: [{ id: 'main', component: BrainPowerApp }],
   },
 
   /* ───── APPS ───── */

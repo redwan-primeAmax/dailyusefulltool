@@ -50,6 +50,14 @@ export const APP_ROUTE_DIRECTORY: readonly AppRouteMeta[] = [
     aliases: ['math-practice', 'math', 'maths'],
   },
   {
+    id: 'brainpower',
+    name: 'Brain Power',
+    version: '1.0.0',
+    core: false,
+    hasSettings: false,
+    aliases: ['brain-power', 'brain', 'cognitive', 'iq'],
+  },
+  {
     id: 'addiction',
     name: 'Addiction Challenge',
     version: '2.1.0',
