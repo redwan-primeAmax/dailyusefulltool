@@ -28,7 +28,9 @@ export interface SubSkillMetric {
   labelEn: string;
   labelBn: string;
   valueText: string;
+  valueTextBn?: string;
   comparisonText?: string;
+  comparisonTextBn?: string;
   ratio: number; // 0..1 bar fill
   tone: 'good' | 'warn' | 'bad' | 'accent';
 }
@@ -42,6 +44,7 @@ export interface DomainTestResult {
   avgLatencyMs: number;
   speedScore: number; // 0..100 normalized speed rating for quadrant plot
   headlineValue: string;
+  headlineValueBn?: string;
   trials: TrialTelemetry[];
   subMetrics: SubSkillMetric[];
   strengthKey: string;
@@ -283,6 +286,7 @@ export function evaluateWorkingMemory(
     avgLatencyMs,
     speedScore: normalizeSpeedScore(avgLatencyMs, 2400, 7500),
     headlineValue: `${maxForwardSpan}F / ${maxReverseSpan}R`,
+    headlineValueBn: `সোজা ${maxForwardSpan} / উল্টো ${maxReverseSpan}`,
     trials,
     subMetrics: [
       {
@@ -290,6 +294,7 @@ export function evaluateWorkingMemory(
         labelEn: 'Forward Span',
         labelBn: 'সোজা স্প্যান',
         valueText: `${maxForwardSpan} digits`,
+        valueTextBn: `${maxForwardSpan} অঙ্ক`,
         ratio: clamp(maxForwardSpan / 7, 0.1, 1),
         tone: maxForwardSpan >= 5 ? 'good' : 'accent',
       },
@@ -298,6 +303,7 @@ export function evaluateWorkingMemory(
         labelEn: 'Reverse Span',
         labelBn: 'উল্টো স্প্যান',
         valueText: `${maxReverseSpan} digits`,
+        valueTextBn: `${maxReverseSpan} অঙ্ক`,
         ratio: clamp(maxReverseSpan / 6, 0.1, 1),
         tone: maxReverseSpan >= 4 ? 'good' : 'warn',
       },
@@ -390,6 +396,7 @@ export function evaluateVisualMemory(trials: TrialTelemetry[], maxGridSize: numb
     avgLatencyMs,
     speedScore: speedPart,
     headlineValue: `${maxGridSize}×${maxGridSize} Grid`,
+    headlineValueBn: `${maxGridSize}×${maxGridSize} গ্রিড`,
     trials,
     subMetrics: [
       {
@@ -413,6 +420,7 @@ export function evaluateVisualMemory(trials: TrialTelemetry[], maxGridSize: numb
         labelEn: 'Spatial Recall Speed',
         labelBn: 'নকশা পুনরুদ্ধারের গতি',
         valueText: `${(avgLatencyMs / 1000).toFixed(1)} s`,
+        valueTextBn: `${(avgLatencyMs / 1000).toFixed(1)} সে.`,
         ratio: clamp(speedPart / 100, 0.1, 1),
         tone: 'accent',
       },
@@ -443,7 +451,7 @@ export function evaluateReactionSpeed(trials: TrialTelemetry[], falseStarts: num
     timestamp: Date.now(),
     score,
     accuracyPct,
-    avgLatencyMs: medRt || 500,
+    avgLatencyMs: medRt || 900,
     speedScore: speedPart,
     headlineValue: medRt ? `${medRt} ms` : '—',
     trials,
@@ -454,6 +462,7 @@ export function evaluateReactionSpeed(trials: TrialTelemetry[], falseStarts: num
         labelBn: 'মিডিয়ান রিয়েকশন টাইম',
         valueText: `${medRt || 0} ms`,
         comparisonText: bestRt ? `Best ${bestRt} ms` : undefined,
+        comparisonTextBn: bestRt ? `সেরা ${bestRt} ms` : undefined,
         ratio: clamp(speedPart / 100, 0.1, 1),
         tone: medRt <= 310 ? 'good' : medRt <= 430 ? 'accent' : 'warn',
       },
@@ -507,6 +516,7 @@ export function evaluateSimpleTimedDomain(
     avgLatencyMs,
     speedScore: speedPart,
     headlineValue: domain === 'visualSearch' ? `${itemsPerSec}/s · ${accuracyPct}%` : `${accuracyPct}%`,
+    headlineValueBn: domain === 'visualSearch' ? `${itemsPerSec}/সে. · ${accuracyPct}%` : `${accuracyPct}%`,
     trials,
     subMetrics: [
       {
@@ -522,6 +532,7 @@ export function evaluateSimpleTimedDomain(
         labelEn: 'Average Pace',
         labelBn: 'গড় সমাধান সময়',
         valueText: `${(avgLatencyMs / 1000).toFixed(1)} s`,
+        valueTextBn: `${(avgLatencyMs / 1000).toFixed(1)} সে.`,
         ratio: clamp(speedPart / 100, 0.1, 1),
         tone: speedPart >= 70 ? 'good' : 'accent',
       },
@@ -531,6 +542,7 @@ export function evaluateSimpleTimedDomain(
         labelBn: 'শেষার্ধের স্থায়িত্ব',
         valueText: `${secondHalfAcc}%`,
         comparisonText: `Early ${firstHalfAcc}%`,
+        comparisonTextBn: `প্রথমার্ধ ${firstHalfAcc}%`,
         ratio: staminaRatio,
         tone: secondHalfAcc >= firstHalfAcc - 5 ? 'good' : 'warn',
       },

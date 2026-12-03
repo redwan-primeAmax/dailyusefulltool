@@ -210,8 +210,9 @@ export function MathPracticeApp() {
   }, []);
 
   const handleSubmitKeypad = useCallback(() => {
-    if (!inputValue.trim()) return;
-    submitAnswer(inputValue);
+    const trimmed = inputValue.trim();
+    if (!trimmed || trimmed === '-' || trimmed === '.' || trimmed === '-.') return;
+    submitAnswer(trimmed);
   }, [inputValue, submitAnswer]);
 
   const handleToggleSound = useCallback(() => {

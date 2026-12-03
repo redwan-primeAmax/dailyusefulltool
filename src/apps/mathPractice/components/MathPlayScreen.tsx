@@ -100,11 +100,11 @@ export function MathPlayScreen({
             <span className="text-[15px] font-bold text-ink">
               {index + 1} / {total}
             </span>
-            <span className="text-[12.5px] font-semibold text-emerald-400">
+            <span className="text-[12.5px] font-semibold text-emerald-600 dark:text-emerald-400">
               ✓ {correctCount}
             </span>
             {runStreak > 0 && (
-              <span className="flex items-center gap-0.5 text-[12.5px] font-semibold text-amber-400">
+              <span className="flex items-center gap-0.5 text-[12.5px] font-semibold text-amber-600 dark:text-amber-400">
                 <Flame className="size-3.5" aria-hidden="true" />
                 {runStreak}
               </span>
@@ -201,13 +201,13 @@ export function MathPlayScreen({
           {/* Feedback Line */}
           <div className="mt-3 min-h-[22px]">
             {feedback?.status === 'correct' && (
-              <p className="flex items-center justify-center gap-1.5 text-[13.5px] font-bold text-emerald-400">
+              <p className="flex items-center justify-center gap-1.5 text-[13.5px] font-bold text-emerald-600 dark:text-emerald-400">
                 <Check className="size-4" aria-hidden="true" />
                 Correct!
               </p>
             )}
             {feedback?.status === 'wrong' && (
-              <p className="flex items-center justify-center gap-1.5 text-[13.5px] font-bold text-rose-400 tabular-nums">
+              <p className="flex items-center justify-center gap-1.5 text-[13.5px] font-bold text-rose-600 dark:text-rose-400 tabular-nums">
                 <X className="size-4" aria-hidden="true" />
                 Answer: {feedback.expected}
               </p>
@@ -258,7 +258,7 @@ export function MathPlayScreen({
               <KeypadKey label="0" disabled={locked} onClick={() => onAppendKey('0')} />
               <button
                 type="button"
-                disabled={locked || !inputValue.trim()}
+                disabled={locked || inputValue.trim() === '' || inputValue === '-' || inputValue === '.' || inputValue === '-.' || !Number.isFinite(Number(inputValue))}
                 onClick={onSubmitKeypad}
                 className="tap col-span-2 flex min-h-[52px] items-center justify-center gap-2 rounded-[18px] bg-accent text-[15px] font-bold text-white shadow-md shadow-accent/25 transition-all hover:brightness-110 disabled:opacity-45"
               >
@@ -279,7 +279,7 @@ export function MathPlayScreen({
                     className={cn(
                       'tap min-h-[64px] rounded-[22px] border text-[22px] font-bold tabular-nums transition-all focus-visible:outline-2 focus-visible:outline-accent',
                       isAnswer
-                        ? 'border-emerald-500 bg-emerald-500/20 text-emerald-300'
+                        ? 'border-emerald-500 bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
                         : 'border-hairline bg-surface2 text-ink hover:bg-surface3',
                     )}
                   >

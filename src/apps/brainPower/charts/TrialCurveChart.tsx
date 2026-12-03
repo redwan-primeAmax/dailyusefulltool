@@ -59,8 +59,8 @@ export function TrialCurveChart({ trials, accentColor, language }: TrialCurveCha
 
   return (
     <div className="w-full select-none">
-      {/* Live Scrubbing Telemetry HUD */}
-      <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3 py-1.5 text-[12px] tabular-nums">
+      {/* Clean Borderless Scrubbing Telemetry */}
+      <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-hairline pb-2 text-[12px] tabular-nums">
         <div className="flex min-w-0 items-center gap-2">
           <span className="font-semibold text-ink">
             {tr(language, 'trialLabel')} #{activeTrial.index + 1}

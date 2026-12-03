@@ -7,6 +7,7 @@ import { useSettings } from '../../hooks/useTracker';
 import { toDateKey } from '../../utils/date';
 import { cn } from '../../utils/cn';
 import {
+  BRAIN_DOMAINS,
   classifyArchetypeKey,
   computeBrainPowerIndex,
   computeProfileConfidence,
@@ -23,7 +24,7 @@ import {
   type DomainTestResult,
 } from './brainPowerModel';
 import { DOMAIN_COPY, tr } from './brainPowerI18n';
-import { BrainHub } from './components/BrainHub';
+import { BrainHub, DOMAIN_ICONS } from './components/BrainHub';
 import { TestReportView } from './components/TestReportView';
 import { FullProfileView } from './components/FullProfileView';
 import { VisualMatrixTest, WorkingMemoryTest } from './tests/MemoryAndMatrixTests';
@@ -46,6 +47,7 @@ export function BrainPowerApp() {
 
   const [view, setView] = useState<ViewMode>('hub');
   const [activeDomain, setActiveDomain] = useState<BrainDomain>('workingMemory');
+  const [attemptNonce, setAttemptNonce] = useState(0);
   const [checkupQueue, setCheckupQueue] = useState<BrainDomain[] | null>(null);
   const [checkupIdx, setCheckupIdx] = useState(0);
   const [checkupMode, setCheckupMode] = useState<CheckupMode>('full8');
@@ -61,6 +63,7 @@ export function BrainPowerApp() {
     setCheckupIdx(0);
     checkupSessionIdsRef.current = [];
     setActiveDomain(domain);
+    setAttemptNonce((n) => n + 1);
     setView('briefing');
   }, []);
 
@@ -71,6 +74,7 @@ export function BrainPowerApp() {
     setCheckupIdx(0);
     checkupSessionIdsRef.current = [];
     setActiveDomain(queue[0]);
+    setAttemptNonce((n) => n + 1);
     setView('briefing');
   }, []);
 
@@ -149,6 +153,7 @@ export function BrainPowerApp() {
     const nextIdx = checkupIdx + 1;
     setCheckupIdx(nextIdx);
     setActiveDomain(checkupQueue[nextIdx]);
+    setAttemptNonce((n) => n + 1);
     setView('briefing');
   }, [checkupIdx, checkupQueue]);
 
@@ -184,25 +189,30 @@ export function BrainPowerApp() {
         language={lang}
         checkupStep={checkupQueue ? { current: checkupIdx + 1, total: checkupQueue.length } : null}
         onNextCheckup={checkupQueue ? handleNextCheckup : undefined}
-        onRetake={() => setView('active')}
+        onRetake={() => {
+          setAttemptNonce((n) => n + 1);
+          setView('active');
+        }}
         onBackHub={() => setView('hub')}
       />
     );
   }
 
   const copy = DOMAIN_COPY[lang][activeDomain];
+  const domainMeta = BRAIN_DOMAINS.find((d) => d.id === activeDomain)!;
+  const DomainIcon = DOMAIN_ICONS[activeDomain];
 
   if (view === 'briefing') {
     return (
       <div className="flex h-full min-h-0 flex-col justify-between bg-surface text-ink">
         <header
           className={cn(
-            'shrink-0 border-b border-hairline bg-surface/92 px-4 pb-3 backdrop-blur-xl',
+            'shrink-0 border-b border-hairline bg-surface/94 px-4 pb-3 backdrop-blur-xl',
             frame ? 'pt-11' : 'pt-4',
           )}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-bold text-accent tabular-nums">
+            <span className="text-[12.5px] font-bold text-accent tabular-nums">
               {checkupQueue
                 ? tr(lang, 'checkupProgress', { curr: checkupIdx + 1, total: checkupQueue.length })
                 : copy.tagline}
@@ -220,13 +230,21 @@ export function BrainPowerApp() {
           </div>
         </header>
 
-        <main className="my-auto px-5 text-center">
-          <p className="text-[12.5px] font-semibold text-ink3">{copy.tagline}</p>
-          <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink [text-wrap:balance]">
+        <main className="my-auto px-6 text-center">
+          <div
+            className="mx-auto grid size-16 place-items-center rounded-2xl border border-hairline bg-surface2"
+            style={{ color: domainMeta.color }}
+          >
+            <DomainIcon className="size-8" aria-hidden="true" />
+          </div>
+          <h1 className="mt-5 text-[24px] font-extrabold tracking-tight text-ink [text-wrap:balance]">
             {copy.name}
           </h1>
-          <p className="mx-auto mt-3 max-w-[320px] text-[14.5px] leading-relaxed text-ink2">
+          <p className="mx-auto mt-3 max-w-[300px] text-[14.5px] leading-relaxed text-ink2">
             {copy.briefing}
+          </p>
+          <p className="mt-4 text-[12px] font-medium text-ink3 tabular-nums">
+            {copy.tagline} · ~{domainMeta.durationSec}s
           </p>
         </main>
 
@@ -234,8 +252,11 @@ export function BrainPowerApp() {
           <button
             type="button"
             data-testid="begin-test-btn"
-            onClick={() => setView('active')}
-            className="tap flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-accent text-[15px] font-bold text-white shadow-lg shadow-accent/20"
+            onClick={() => {
+              setAttemptNonce((n) => n + 1);
+              setView('active');
+            }}
+            className="tap flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-accent text-[15px] font-bold text-white shadow-md shadow-accent/20"
           >
             <Play className="size-4 fill-current" aria-hidden="true" />
             <span>{tr(lang, 'beginTest')}</span>
@@ -250,7 +271,7 @@ export function BrainPowerApp() {
       {/* Active Test Top Bar */}
       <header
         className={cn(
-          'shrink-0 border-b border-hairline bg-surface/92 px-4 pb-2.5 backdrop-blur-xl',
+          'shrink-0 border-b border-hairline bg-surface/94 px-4 pb-2.5 backdrop-blur-xl',
           frame ? 'pt-11' : 'pt-3',
         )}
       >
@@ -275,7 +296,7 @@ export function BrainPowerApp() {
       </header>
 
       {/* Active Test Stage */}
-      <div className="min-h-0 flex-1">
+      <div key={`${activeDomain}-${attemptNonce}`} className="min-h-0 flex-1">
         {activeDomain === 'workingMemory' && (
           <WorkingMemoryTest language={lang} onComplete={handleTestComplete} />
         )}

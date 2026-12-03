@@ -38,6 +38,8 @@ export function SplitBarsChart({
       {metrics.map((m) => {
         const pct = Math.max(4, Math.min(100, Math.round(m.ratio * 100)));
         const fill = TONE_COLOR[m.tone];
+        const valueLabel = language === 'bn' && m.valueTextBn ? m.valueTextBn : m.valueText;
+        const compLabel = language === 'bn' && m.comparisonTextBn ? m.comparisonTextBn : m.comparisonText;
         return (
           <div key={m.id}>
             <div className="mb-1.5 flex items-baseline justify-between gap-2 text-[12.5px]">
@@ -45,9 +47,9 @@ export function SplitBarsChart({
                 {language === 'bn' ? m.labelBn : m.labelEn}
               </span>
               <span className="shrink-0 font-bold text-ink tabular-nums">
-                {m.valueText}
-                {m.comparisonText && (
-                  <span className="ml-1.5 font-normal text-ink3">({m.comparisonText})</span>
+                {valueLabel}
+                {compLabel && (
+                  <span className="ml-1.5 font-normal text-ink3">({compLabel})</span>
                 )}
               </span>
             </div>
@@ -93,7 +95,7 @@ export function QuadrantPlot({
   return (
     <div className="w-full select-none">
       {activeRec && (
-        <div className="mb-2 flex items-center justify-between rounded-xl border border-hairline bg-surface px-3 py-1.5 text-[12px] tabular-nums">
+        <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-hairline pb-2 text-[12px] tabular-nums">
           <span className="font-semibold text-ink">
             {DOMAIN_COPY[language][activeRec.domain].name}
           </span>
@@ -268,12 +270,12 @@ export function TrendLineChart({
 
   return (
     <div className="w-full select-none">
-      <div className="mb-2 flex items-center justify-between rounded-xl border border-hairline bg-surface px-3 py-1.5 text-[12px] tabular-nums">
+      <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-hairline pb-2 text-[12px] tabular-nums">
         <span className="truncate font-semibold text-ink">
           {DOMAIN_COPY[language][activeItem.domain].name}
         </span>
         <span className="shrink-0 font-bold text-ink">
-          {activeItem.score}/100 · {activeItem.headlineValue}
+          {activeItem.score}/100 · {language === 'bn' && activeItem.headlineValueBn ? activeItem.headlineValueBn : activeItem.headlineValue}
         </span>
       </div>
 

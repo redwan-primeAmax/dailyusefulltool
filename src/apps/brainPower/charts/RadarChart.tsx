@@ -47,8 +47,8 @@ export function RadarChart({
 
   return (
     <div className="w-full select-none">
-      {/* Inspection HUD */}
-      <div className="mb-2 flex min-h-[34px] items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3 py-1.5 text-[12px]">
+      {/* Clean Borderless Inspection Line */}
+      <div className="mb-2 flex min-h-[26px] items-center justify-between gap-2 text-[12px]">
         {activeMeta ? (
           <>
             <div className="flex min-w-0 items-center gap-2">

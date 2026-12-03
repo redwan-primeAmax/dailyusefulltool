@@ -61,7 +61,7 @@ export function TestReportView({
 
       <main className="no-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-6 pt-4">
         {/* Hero Score Card */}
-        <section className="rounded-[24px] border border-hairline bg-surface2 p-5">
+        <section className="rounded-3xl border border-hairline bg-surface2 p-5">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-[12px] font-semibold text-ink3">{copy.tagline}</p>
@@ -89,9 +89,11 @@ export function TestReportView({
               </p>
             </div>
 
-            <div className="space-y-1 text-right text-[12.5px] tabular-nums">
+            <div className="space-y-1.5 text-right text-[12.5px] tabular-nums">
               <div>
-                <p className="font-bold text-ink">{result.headlineValue}</p>
+                <p className="font-bold text-ink">
+                  {language === 'bn' && result.headlineValueBn ? result.headlineValueBn : result.headlineValue}
+                </p>
                 <p className="text-[11px] text-ink3">{language === 'bn' ? 'মূল পরিমাপ' : 'Key metric'}</p>
               </div>
               <div>
@@ -103,10 +105,12 @@ export function TestReportView({
         </section>
 
         {/* Custom Zero-Library Interactive Trial Curve Graph */}
-        <section className="rounded-[24px] border border-hairline bg-surface2 p-4">
+        <section className="rounded-3xl border border-hairline bg-surface2 p-4">
           <div className="mb-2.5 flex items-baseline justify-between gap-2">
             <h2 className="text-[14px] font-bold text-ink">{tr(language, 'trialChartTitle')}</h2>
-            <span className="text-[11px] text-ink3">{result.trials.length} pts</span>
+            <span className="text-[11px] text-ink3 tabular-nums">
+              {result.trials.length} {language === 'bn' ? 'ধাপ' : 'pts'}
+            </span>
           </div>
           <TrialCurveChart trials={result.trials} accentColor={meta.color} language={language} />
           <p className="mt-2 text-[11.5px] text-ink3">{tr(language, 'trialChartHint')}</p>

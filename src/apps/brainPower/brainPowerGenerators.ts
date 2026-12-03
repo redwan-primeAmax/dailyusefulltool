@@ -42,7 +42,7 @@ export const STROOP_COLORS: readonly StroopColorMeta[] = [
   { id: 'red', hex: '#ef4444', labelEn: 'RED', labelBn: 'লাল' },
   { id: 'blue', hex: '#3b82f6', labelEn: 'BLUE', labelBn: 'নীল' },
   { id: 'green', hex: '#22c55e', labelEn: 'GREEN', labelBn: 'সবুজ' },
-  { id: 'amber', hex: '#f59e0b', labelEn: 'YELLOW', labelBn: 'হলুদ' },
+  { id: 'amber', hex: '#eab308', labelEn: 'YELLOW', labelBn: 'হলুদ' },
 ];
 
 export interface StroopTrialSpec {
@@ -56,7 +56,13 @@ export function generateStroopTrials(count = 14): StroopTrialSpec[] {
   const trials: StroopTrialSpec[] = [];
   for (let i = 0; i < count; i++) {
     const congruent = i < 2 ? true : i % 3 === 0;
-    const inkMeta = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+    const prev = trials[i - 1];
+    let inkMeta = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+    let guard = 0;
+    while (prev && inkMeta.id === prev.inkColor && guard < 10) {
+      guard++;
+      inkMeta = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+    }
     let wordMeta = inkMeta;
     if (!congruent) {
       const others = STROOP_COLORS.filter((c) => c.id !== inkMeta.id);
@@ -119,7 +125,7 @@ export function generateSpeedTrials(count = 10): SpeedTrialSpec[] {
     specs.push({
       index: i,
       kind: isNoGo ? 'nogo' : 'go',
-      delayMs: 850 + Math.floor(Math.random() * 1450),
+      delayMs: 700 + Math.floor(Math.random() * 900),
     });
   }
   return specs;
@@ -203,13 +209,19 @@ export function generateLogicQuestions(count = 8): LogicQuestionSpec[] {
       return { prompt: `${seq.join(' , ')} , ?`, choices: makeNumericChoices(ans), answer: String(ans), difficulty: 'base' };
     },
     () => {
-      // Visual symbol rotation
+      // Visual symbol rotation with shuffled answer placement
       const cycles = [
         ['▲', '▶', '▼', '◀'],
         ['●', '◐', '○', '◑'],
+        ['↑', '↗', '→', '↘'],
       ];
       const pick = cycles[Math.floor(Math.random() * cycles.length)];
-      return { prompt: `${pick[0]} , ${pick[1]} , ${pick[2]} , ?`, choices: [...pick], answer: pick[3], difficulty: 'base' };
+      const shuffled = [...pick];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return { prompt: `${pick[0]} , ${pick[1]} , ${pick[2]} , ?`, choices: shuffled, answer: pick[3], difficulty: 'base' };
     },
     () => {
       // Double + 1 pattern
